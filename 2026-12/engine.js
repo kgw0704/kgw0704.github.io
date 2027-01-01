@@ -35,7 +35,10 @@ function mount(root,book,opt){
  const to=(ic,t,lab,i)=>h('button',{type:'button',class:'fb-to','aria-label':lab,title:lab,icon:ic,on:{click:()=>{jump(i);track('jump',{book:book.slug,to:t})}}},h('span',null,t)),jumps=[[0,to('first','표지','표지로 가기',0)],tocAt>0?[tocAt,to('home','목차','목차 쪽으로 가기',tocAt)]:null,[N-1,to('last','뒤표지','뒤표지로 가기',N-1)]].filter(Boolean),jumpEl=h('div',{class:'fb-jump',role:'group','aria-label':'바로 가기'},jumps.map(j=>j[1]));
  const fsOK=root.requestFullscreen&&document.fullscreenEnabled;
  /* 안내 꼬리표 켜고 끄기: ‘누르면 … 볼 수 있어요’ 같은 안내만 숨긴다(목차 항목 이름·쪽 번호 꼬리표는 그대로) */
- const coarse=matchMedia('(hover:none) and (pointer:coarse)').matches;let hints=true;try{hints=localStorage.getItem('fb-hints')!=='off'}catch(e){}
+ const coarse=matchMedia('(hover:none) and (pointer:coarse)').matches;
+  /* 휴대폰 판별과 가로 표시: 미디어 조건만으로는 놓치는 휴대폰이 있어 기기 이름으로도 본다 */
+  const mobDev=coarse||/Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent||'')||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent||''));
+  const phl=()=>{const d=document.documentElement,w=innerWidth,hh=innerHeight;d.classList.toggle('fb-phl',mobDev&&w>hh&&hh<=600)};phl();addEventListener('resize',phl);addEventListener('orientationchange',()=>setTimeout(phl,300));let hints=true;try{hints=localStorage.getItem('fb-hints')!=='off'}catch(e){}
  const hasHint=pages.some(p=>(p.spots||[]).some(s=>s.type==='read'||(s.type==='gallery'&&(s.images||[]).length&&(s.show||(s.from==='page'?'page':'slide'))==='page'))),
   bHint=hasHint?btn('hint','안내 꼬리표 끄기',()=>setHints(!hints),'fb-hintb'):null;
  function setHints(v){hints=v;try{localStorage.setItem('fb-hints',v?'on':'off')}catch(e){}root.classList.toggle('fb-nohint',!v);if(bHint){bHint.classList.toggle('off',!v);bHint.setAttribute('aria-pressed',String(v));const t=v?'안내 꼬리표 끄기':'안내 꼬리표 켜기';bHint.title=t;bHint.setAttribute('aria-label',t)}if(!v){hideTip();root.querySelectorAll('.fb-ctip.pin').forEach(e=>e.remove())}toast(v?'안내 꼬리표를 켰습니다':'안내 꼬리표를 껐습니다. 아래 단추로 다시 켤 수 있습니다')}
@@ -123,7 +126,7 @@ function mount(root,book,opt){
    bar=h('div',{class:'fb-lbbar'},many?cnt:null,btn('minus','축소 (−)',()=>zoomC(z/1.5)),pct,btn('plus','확대 (+)',()=>zoomC(z*1.5)),one,btn('full','전체 화면 (F)',full),hb,btn('x','닫기 (Esc)',closePop,'fb-lbx')),
    prev=many?btn('prev','이전 사진 (←)',()=>show(k-1),'fb-lbn a'):null,next=many?btn('next','다음 사진 (→)',()=>show(k+1),'fb-lbn b'):null,
    th=many?h('div',{class:'fb-lbth'},L.map((q,j)=>h('button',{type:'button','aria-label':(j+1)+'번째 사진',on:{click:()=>show(j)}},h('img',{src:q.src,alt:'',draggable:'false'})))):null,
-   lb=h('div',{class:'fb-lb'+(coarse?' touch':''),role:'dialog','aria-modal':'true','aria-label':lab||'사진 크게 보기',tabindex:'-1'},stage,prev,next,bar,keys,h('div',{class:'fb-lbft'},cap,th));
+   lb=h('div',{class:'fb-lb'+(mobDev?' touch':''),role:'dialog','aria-modal':'true','aria-label':lab||'사진 크게 보기',tabindex:'-1'},stage,prev,next,bar,keys,h('div',{class:'fb-lbft'},cap,th));
   const sw=()=>stage.clientWidth,sh=()=>stage.clientHeight,zmax=()=>Math.max(4,3/fit),
    clamp=()=>{const W=nw*fit*z,H=nh*fit*z,mx=Math.max(0,(W-sw())/2),my=Math.max(0,(H-sh())/2);tx=Math.max(-mx,Math.min(mx,tx));ty=Math.max(-my,Math.min(my,ty))},
    draw=()=>{clamp();img.style.width=nw+'px';img.style.height=nh+'px';img.style.transform=`translate(-50%,-50%) translate(${tx}px,${ty}px) scale(${fit*z})`;pct.textContent=Math.round(fit*z*100)+'%';stage.classList.toggle('big',nw*fit*z>sw()+1||nh*fit*z>sh()+1)},
@@ -143,7 +146,7 @@ function mount(root,book,opt){
   stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
   /* 휴대폰: 도구막대·화살표·캡션·썸네일은 사진 위에 떠 있다가 3초 뒤 사라진다. 사진을 한 번 누르면 다시 나온다 */
   let lbTapT=0,lbIdleT=0;const lbUi=on=>{clearTimeout(lbIdleT);lb.classList.toggle('idle',!on);if(on)lbIdleT=setTimeout(()=>{if(!help)lb.classList.add('idle')},3000)};
-  if(coarse){[bar,prev,next].forEach(x=>x&&x.addEventListener('pointerdown',()=>lbUi(1)));lb.querySelector('.fb-lbft')?.addEventListener('pointerdown',()=>lbUi(1));setTimeout(()=>lbUi(1),0)}
+  if(mobDev){[bar,prev,next].forEach(x=>x&&x.addEventListener('pointerdown',()=>lbUi(1)));lb.querySelector('.fb-lbft')?.addEventListener('pointerdown',()=>lbUi(1));setTimeout(()=>lbUi(1),0)}
   stage.addEventListener('wheel',e=>{e.preventDefault();const[px,py]=rel(e);zoomAt(z*Math.exp(-e.deltaY*(e.ctrlKey?.01:.0018)),px,py)},{passive:false});
   /* 단축키 */
   const key=e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const big=stage.classList.contains('big'),K=e.key;let ok=1;
@@ -385,5 +388,5 @@ function mount(root,book,opt){
  if(opt.page)cur=Math.min(N-1,opt.page);layout();
  return{go,get page(){return cur},destroy(){dead=true;busy&&busy.cancel();stopAudio();ro.disconnect();window.removeEventListener('keydown',key);window.removeEventListener('hashchange',hashGo);root.textContent='';root.classList.remove('fb','fb-narrow')}}
 }
-window.Flipbook={mount,svg,embed,version:'2.22'};
+window.Flipbook={mount,svg,embed,version:'2.23'};
 })();

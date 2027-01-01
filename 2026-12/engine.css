@@ -288,3 +288,16 @@ button.fb-spot.fb-span.hov:not(.fb-fx):not(.fb-read):not(.fb-pic),a.fb-spot.fb-s
  .fb-lb .fb-b{width:34px;height:34px}
  .fb-lbp{height:30px;min-width:50px}
 }
+/* 같은 규칙을 휴대폰 가로 표시(html.fb-phl)로도 건다: 일부 휴대폰은 위 미디어 조건(hover·pointer)을 다르게 알려 준다 */
+html.fb-phl .fb-pop.rd{padding:0}
+html.fb-phl .fb-dlg.read{border-radius:0;height:100%;max-width:100%;width:100%}
+html.fb-phl .fb-dlg.read .fb-rhd{padding:3px 48px 3px calc(12px + env(safe-area-inset-left));gap:8px}
+html.fb-phl .fb-dlg.read .fb-rhd h2{font-size:13px}
+html.fb-phl .fb-dlg.read .fb-rz{height:28px;padding:0 8px;font-size:14px;border-radius:6px}
+html.fb-phl .fb-dlg.read .fb-rno{font-size:12px}
+html.fb-phl .fb-dlg.read>.fb-x{top:0;right:calc(2px + env(safe-area-inset-right));width:36px;height:36px}
+html.fb-phl .fb-dlg.read .fb-rtx{padding:.8em 1.6em 2.5em}
+html.fb-phl .fb-lb .fb-lbbar{top:6px;right:6px;padding:2px;gap:2px}
+html.fb-phl .fb-lb .fb-b{width:34px;height:34px}
+html.fb-phl .fb-lbp{height:30px;min-width:50px}
+
