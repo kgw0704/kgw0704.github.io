@@ -268,3 +268,23 @@ button.fb-spot.fb-span.hov:not(.fb-fx):not(.fb-read):not(.fb-pic),a.fb-spot.fb-s
 
 /* 휴대폰 안내: 위 가운데, 여러 줄 허용 */
 .fb-fsc.m{top:max(10px,env(safe-area-inset-top));left:50%;right:auto;transform:translateX(-50%);max-width:88%;padding:7px 12px;border-radius:8px;font-size:13.5px;line-height:1.45;text-align:center;white-space:normal;word-break:keep-all}
+
+/* 휴대폰 사진 확대: 조작 막대와 캡션·썸네일을 사진 위에 띄우고, 잠시 뒤 숨겨 사진을 온전히 보여 준다 */
+.fb-lb.touch .fb-lbft{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:22px 12px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(12,13,15,.82) 45%)}
+.fb-lb.touch .fb-lbbar,.fb-lb.touch .fb-lbn,.fb-lb.touch .fb-lbft{transition:opacity .35s}
+.fb-lb.touch.idle .fb-lbbar,.fb-lb.touch.idle .fb-lbn,.fb-lb.touch.idle .fb-lbft{opacity:0;pointer-events:none}
+.fb-lb.touch .fb-lbth button{width:46px;height:34px}
+/* 휴대폰 가로: 글 확대 창을 화면 가득, 제목 줄은 낮게 */
+@media (hover:none) and (pointer:coarse) and (orientation:landscape) and (max-height:560px){
+ .fb-pop.rd{padding:0}
+ .fb-dlg.read{border-radius:0;height:100%;max-width:100%;width:100%}
+ .fb-dlg.read .fb-rhd{padding:3px 48px 3px calc(12px + env(safe-area-inset-left));gap:8px}
+ .fb-dlg.read .fb-rhd h2{font-size:13px}
+ .fb-dlg.read .fb-rz{height:28px;padding:0 8px;font-size:14px;border-radius:6px}
+ .fb-dlg.read .fb-rno{font-size:12px}
+ .fb-dlg.read>.fb-x{top:0;right:calc(2px + env(safe-area-inset-right));width:36px;height:36px}
+ .fb-dlg.read .fb-rtx{padding:.8em 1.6em 2.5em}
+ .fb-lb .fb-lbbar{top:6px;right:6px;padding:2px;gap:2px}
+ .fb-lb .fb-b{width:34px;height:34px}
+ .fb-lbp{height:30px;min-width:50px}
+}

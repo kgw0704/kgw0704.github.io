@@ -123,7 +123,7 @@ function mount(root,book,opt){
    bar=h('div',{class:'fb-lbbar'},many?cnt:null,btn('minus','축소 (−)',()=>zoomC(z/1.5)),pct,btn('plus','확대 (+)',()=>zoomC(z*1.5)),one,btn('full','전체 화면 (F)',full),hb,btn('x','닫기 (Esc)',closePop,'fb-lbx')),
    prev=many?btn('prev','이전 사진 (←)',()=>show(k-1),'fb-lbn a'):null,next=many?btn('next','다음 사진 (→)',()=>show(k+1),'fb-lbn b'):null,
    th=many?h('div',{class:'fb-lbth'},L.map((q,j)=>h('button',{type:'button','aria-label':(j+1)+'번째 사진',on:{click:()=>show(j)}},h('img',{src:q.src,alt:'',draggable:'false'})))):null,
-   lb=h('div',{class:'fb-lb',role:'dialog','aria-modal':'true','aria-label':lab||'사진 크게 보기',tabindex:'-1'},stage,prev,next,bar,keys,h('div',{class:'fb-lbft'},cap,th));
+   lb=h('div',{class:'fb-lb'+(coarse?' touch':''),role:'dialog','aria-modal':'true','aria-label':lab||'사진 크게 보기',tabindex:'-1'},stage,prev,next,bar,keys,h('div',{class:'fb-lbft'},cap,th));
   const sw=()=>stage.clientWidth,sh=()=>stage.clientHeight,zmax=()=>Math.max(4,3/fit),
    clamp=()=>{const W=nw*fit*z,H=nh*fit*z,mx=Math.max(0,(W-sw())/2),my=Math.max(0,(H-sh())/2);tx=Math.max(-mx,Math.min(mx,tx));ty=Math.max(-my,Math.min(my,ty))},
    draw=()=>{clamp();img.style.width=nw+'px';img.style.height=nh+'px';img.style.transform=`translate(-50%,-50%) translate(${tx}px,${ty}px) scale(${fit*z})`;pct.textContent=Math.round(fit*z*100)+'%';stage.classList.toggle('big',nw*fit*z>sw()+1||nh*fit*z>sh()+1)},
@@ -139,8 +139,11 @@ function mount(root,book,opt){
   stage.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;P.set(e.pointerId,[e.clientX,e.clientY]);if(pin&&P.size===2){const[a,b]=[...P.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);zoomAt(pin.z*d/pin.d,pin.m[0],pin.m[1])}else if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.moved=Math.max(drag.moved,Math.hypot(dx,dy));if(stage.classList.contains('big')){tx=drag.tx+dx;ty=drag.ty+dy;draw()}}});
   const up=e=>{if(!P.has(e.pointerId))return;P.delete(e.pointerId);if(P.size<2)pin=null;if(!drag||P.size)return;const dx=e.clientX-drag.x,big=stage.classList.contains('big');
    if(!big&&many&&Math.abs(dx)>60&&Date.now()-drag.t<700)show(k+(dx<0?1:-1));
-   else if(drag.moved<8){const now=Date.now();if(now-tap<320){tap=0;const[px,py]=rel(e);z>1.05?zoomAt(1,0,0,1):zoomAt(2.5,px,py,1)}else{tap=now;if(e.target===stage&&!big&&e.pointerType!=='mouse'){}}}drag=null};
+   else if(drag.moved<8){const now=Date.now();if(now-tap<320){tap=0;const[px,py]=rel(e);z>1.05?zoomAt(1,0,0,1):zoomAt(2.5,px,py,1)}else{tap=now;if(e.pointerType!=='mouse'){clearTimeout(lbTapT);lbTapT=setTimeout(()=>{if(tap===now)lbUi(lb.classList.contains('idle'))},330)}}}drag=null};
   stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
+  /* 휴대폰: 도구막대·화살표·캡션·썸네일은 사진 위에 떠 있다가 3초 뒤 사라진다. 사진을 한 번 누르면 다시 나온다 */
+  let lbTapT=0,lbIdleT=0;const lbUi=on=>{clearTimeout(lbIdleT);lb.classList.toggle('idle',!on);if(on)lbIdleT=setTimeout(()=>{if(!help)lb.classList.add('idle')},3000)};
+  if(coarse){[bar,prev,next].forEach(x=>x&&x.addEventListener('pointerdown',()=>lbUi(1)));lb.querySelector('.fb-lbft')?.addEventListener('pointerdown',()=>lbUi(1));setTimeout(()=>lbUi(1),0)}
   stage.addEventListener('wheel',e=>{e.preventDefault();const[px,py]=rel(e);zoomAt(z*Math.exp(-e.deltaY*(e.ctrlKey?.01:.0018)),px,py)},{passive:false});
   /* 단축키 */
   const key=e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const big=stage.classList.contains('big'),K=e.key;let ok=1;
@@ -382,5 +385,5 @@ function mount(root,book,opt){
  if(opt.page)cur=Math.min(N-1,opt.page);layout();
  return{go,get page(){return cur},destroy(){dead=true;busy&&busy.cancel();stopAudio();ro.disconnect();window.removeEventListener('keydown',key);window.removeEventListener('hashchange',hashGo);root.textContent='';root.classList.remove('fb','fb-narrow')}}
 }
-window.Flipbook={mount,svg,embed,version:'2.21'};
+window.Flipbook={mount,svg,embed,version:'2.22'};
 })();
