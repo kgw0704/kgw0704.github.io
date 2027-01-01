@@ -245,3 +245,18 @@ button.fb-spot.fb-span.hov:not(.fb-fx):not(.fb-read):not(.fb-pic),a.fb-spot.fb-s
  .fb-read,.fb-pic{transition:box-shadow .5s}
  .fb-read:active,.fb-pic:active{background:color-mix(in srgb,var(--fb-accent) 10%,transparent)!important}
 }
+
+/* 전체 화면 안내 */
+.fb-fsb{position:absolute;z-index:44;left:50%;bottom:86px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;max-width:min(560px,calc(100% - 32px));padding:14px 14px 14px 16px;border-radius:12px;background:rgba(29,31,36,.94);color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.3);animation:fbFsIn .5s ease both .6s}
+.fb-fsb[hidden]{display:none}
+.fb-fsb p{margin:0;display:flex;flex-direction:column;gap:3px;font-size:14px;line-height:1.5;word-break:keep-all}
+.fb-fsb p b{font-size:15.5px}
+.fb-fsb p span{color:rgba(255,255,255,.8)}
+.fb-fsk{flex:none;display:inline-grid;place-items:center;min-width:46px;height:40px;padding:0 8px;border-radius:8px;background:#fff;color:#1d1f24;font-weight:800;font-size:15px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+.fb-fsx{flex:none;align-self:flex-start;width:28px;height:28px;border:0;border-radius:6px;background:transparent;color:rgba(255,255,255,.7);font-size:20px;line-height:1;cursor:pointer}
+.fb-fsx:hover{background:rgba(255,255,255,.12);color:#fff}
+@keyframes fbFsIn{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
+.fb-fsc{position:absolute;z-index:43;top:12px;right:14px;padding:5px 10px;border-radius:6px;background:rgba(29,31,36,.55);color:#fff;font-size:12.5px;font-weight:600;letter-spacing:.01em;pointer-events:none;opacity:0;transition:opacity .4s}
+.fb-fsc.on{opacity:.85}
+.fb-fsc.fs.on{opacity:1;background:rgba(29,31,36,.8)}
+.fb-hide .fb-fsb{display:none}

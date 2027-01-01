@@ -296,7 +296,17 @@ function mount(root,book,opt){
   const fr=t=>{if(busy!==tok)return;t0=t0||t;const u=Math.min(1,(t-t0)/ms),e=from?1-Math.pow(1-u,2.2):u<.5?2*u*u*.6+u*.4:1-(2*(1-u)*(1-u)*.6+(1-u)*.4);c.set(from+(to-from)*e);if(u<1)tok.r=requestAnimationFrame(fr);else end()};tok.r=requestAnimationFrame(fr)}
  function slide(d,from){const tok={cancel(){clearTimeout(tok.t)}};busy=tok;const tr=trackEl;tr.style.transition='transform .28s ease-out';tr.style.transform=`translateX(${-d*gap()}px)`;tok.t=setTimeout(()=>{if(busy===tok)paint()},300)}
  let quietHash=false;
- function after(){const n=cur+1;cue();live.textContent=n+'쪽';if(panel==='toc'||panel==='text'||panel==='grid')fillPanel();track('page_view_flip',{book:book.slug,page:n});if(opt.hash){try{history.replaceState(null,'','#p'+n)}catch(e){}}opt.onPage&&opt.onPage(cur)}
+ function after(){const n=cur+1;cue();fsHint();live.textContent=n+'쪽';if(panel==='toc'||panel==='text'||panel==='grid')fillPanel();track('page_view_flip',{book:book.slug,page:n});if(opt.hash){try{history.replaceState(null,'','#p'+n)}catch(e){}}opt.onPage&&opt.onPage(cur)}
+ /* ---- 전체 화면 안내: 컴퓨터에서 전체 화면이 아니면 표지에는 큰 안내, 다른 쪽에는 구석에 작은 안내. 전체 화면에 들어가면 끝내는 키를 잠깐 알린다 ---- */
+ const fsMac=/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent||''),fsKey=fsMac?'⌃⌘F':'F11',fsTitle=[book.title,book.issue].filter(Boolean).join(' ')||'이 책';
+ let fsB=null,fsC=null,fsWas=null,fsT=0,fsShut=false;try{fsShut=sessionStorage.getItem('fb-fs-off')==='1'}catch(e){}
+ const isFs=()=>!!document.fullscreenElement||matchMedia('(display-mode: fullscreen)').matches||(Math.abs((window.outerHeight||0)-screen.height)<=2&&Math.abs((window.outerWidth||0)-screen.width)<=2&&Math.abs(innerHeight-screen.height)<=2);
+ function fsHint(){if(coarse||opt.preview||dead)return;const fs=isFs(),api=!!document.fullscreenElement,cover=cur===0;
+  if(!fsB){fsB=h('div',{class:'fb-fsb',role:'note'},h('span',{class:'fb-fsk'},fsKey),h('p',null,h('b',null,`${fsKey} 키를 누르면 전체 화면으로 볼 수 있습니다.`),h('span',null,`더 넓은 화면에서 「${fsTitle}」를 편하게 읽어 보세요. 전체 화면에서 나올 때도 ${fsKey}를 누르면 됩니다.`)),h('button',{type:'button',class:'fb-fsx','aria-label':'안내 닫기',title:'안내 닫기',on:{click:()=>{fsShut=true;try{sessionStorage.setItem('fb-fs-off','1')}catch(e){}fsHint()}}},'×'));fsC=h('div',{class:'fb-fsc','aria-hidden':'true'});root.append(fsB,fsC)}
+  fsB.hidden=fs||!cover||fsShut;
+  clearTimeout(fsT);if(fs){fsC.textContent=`전체 화면 끝내기: ${api?'Esc':fsKey}`;if(fsWas===false){fsC.classList.add('on');fsT=setTimeout(()=>fsC.classList.remove('on'),4000)}else if(fsWas==null)fsC.classList.remove('on')}else{fsC.textContent=`전체 화면 켜기·끄기: ${fsKey}`;fsC.classList.toggle('on',!cover||fsShut)}
+  fsC.classList.toggle('fs',fs);fsWas=fs}
+ window.addEventListener('resize',()=>{clearTimeout(fsHint.t);fsHint.t=setTimeout(fsHint,250)});document.addEventListener('fullscreenchange',()=>setTimeout(fsHint,120));setTimeout(fsHint,700);
  /* ---- 확대·끌기·넘기기 ---- */
  function setZoom(nz,x,y){z=Math.max(1,Math.min(4,nz));const mx=Math.max(0,(bw*z-W)/2+20),my=Math.max(0,(bh*z-H)/2+20);tx=z===1?0:Math.max(-mx,Math.min(mx,x));ty=z===1?0:Math.max(-my,Math.min(my,y));zoomEl.style.transform=z===1?'':`translate(${tx}px,${ty}px) scale(${z})`;stage.classList.toggle('zoomed',z>1)}
  function zoomTo(nz,cx,cy){finish();nz=Math.max(1,Math.min(4,nz));const r=stage.getBoundingClientRect(),x=(cx==null?r.width/2:cx-r.left)-r.width/2,y=(cy==null?r.height/2:cy-r.top)-r.height/2,k=nz/z;setZoom(nz,x-(x-tx)*k,y-(y-ty)*k)}
@@ -343,5 +353,5 @@ function mount(root,book,opt){
  if(opt.page)cur=Math.min(N-1,opt.page);layout();
  return{go,get page(){return cur},destroy(){dead=true;busy&&busy.cancel();stopAudio();ro.disconnect();window.removeEventListener('keydown',key);window.removeEventListener('hashchange',hashGo);root.textContent='';root.classList.remove('fb','fb-narrow')}}
 }
-window.Flipbook={mount,svg,embed,version:'2.17'};
+window.Flipbook={mount,svg,embed,version:'2.18'};
 })();
