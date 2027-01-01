@@ -247,16 +247,24 @@ button.fb-spot.fb-span.hov:not(.fb-fx):not(.fb-read):not(.fb-pic),a.fb-spot.fb-s
 }
 
 /* 전체 화면 안내 */
-.fb-fsb{position:absolute;z-index:44;left:50%;bottom:86px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;max-width:min(560px,calc(100% - 32px));padding:14px 14px 14px 16px;border-radius:12px;background:rgba(29,31,36,.94);color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.3);animation:fbFsIn .5s ease both .6s}
+.fb-fsb{position:absolute;z-index:44;display:flex;align-items:center;gap:14px;max-width:min(560px,calc(100% - 32px));padding:14px 14px 14px 16px;border-radius:12px;background:rgba(29,31,36,.94);color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.3);animation:fbFsIn .5s ease both .3s}
+.fb-fsb{padding-right:42px}
+.fb-fsb.side{max-width:300px;flex-direction:column;align-items:flex-start;gap:10px}
+.fb-fsx{position:absolute;top:8px;right:8px}
 .fb-fsb[hidden]{display:none}
+.fb-fsb.out{opacity:0;transition:opacity .6s}
 .fb-fsb p{margin:0;display:flex;flex-direction:column;gap:3px;font-size:14px;line-height:1.5;word-break:keep-all}
 .fb-fsb p b{font-size:15.5px}
 .fb-fsb p span{color:rgba(255,255,255,.8)}
 .fb-fsk{flex:none;display:inline-grid;place-items:center;min-width:46px;height:40px;padding:0 8px;border-radius:8px;background:#fff;color:#1d1f24;font-weight:800;font-size:15px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
 .fb-fsx{flex:none;align-self:flex-start;width:28px;height:28px;border:0;border-radius:6px;background:transparent;color:rgba(255,255,255,.7);font-size:20px;line-height:1;cursor:pointer}
 .fb-fsx:hover{background:rgba(255,255,255,.12);color:#fff}
-@keyframes fbFsIn{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes fbFsIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .fb-fsc{position:absolute;z-index:43;top:12px;right:14px;padding:5px 10px;border-radius:6px;background:rgba(29,31,36,.55);color:#fff;font-size:12.5px;font-weight:600;letter-spacing:.01em;pointer-events:none;opacity:0;transition:opacity .4s}
-.fb-fsc.on{opacity:.85}
-.fb-fsc.fs.on{opacity:1;background:rgba(29,31,36,.8)}
+.fb-fsc{transition:opacity .8s}
+.fb-fsc.on{opacity:1;background:rgba(29,31,36,.82)}
+.fb-fsc.on.dim{opacity:.35}
 .fb-hide .fb-fsb{display:none}
+
+/* 휴대폰 안내: 위 가운데, 여러 줄 허용 */
+.fb-fsc.m{top:max(10px,env(safe-area-inset-top));left:50%;right:auto;transform:translateX(-50%);max-width:88%;padding:7px 12px;border-radius:8px;font-size:13.5px;line-height:1.45;text-align:center;white-space:normal;word-break:keep-all}

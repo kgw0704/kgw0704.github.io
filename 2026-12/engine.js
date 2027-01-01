@@ -43,7 +43,7 @@ function mount(root,book,opt){
  const bar=h('div',{class:'fb-bar'},prog,h('div',{class:'fb-row'},h('div',{class:'fb-num'},num,h('span',null,'/ '+N)),jumpEl,h('div',{class:'fb-title'},[book.title,book.issue].filter(Boolean).join(' ')),
   btn('minus','축소',()=>zoomTo(z/1.4),'fb-wide'),btn('plus','확대',()=>zoomTo(z*1.4),'fb-wide'),bMode,tabs.grid,tabs.toc,tabs.search,tabs.text,
   book.pdf?btn('pdf','PDF 내려받기',()=>{track('pdf_download',{book:book.slug});const a=h('a',{href:R(book.pdf),download:(book.slug||'book')+'.pdf'});document.body.append(a);a.click();a.remove()},'fb-wide'):null,
-  bHint,btn('share','공유',share),fsOK?btn('full','전체 화면',()=>document.fullscreenElement?document.exitFullscreen():root.requestFullscreen().catch(()=>{}),'fb-wide'):null));
+  bHint,btn('share','공유',share),fsOK?btn('full','전체 화면',()=>document.fullscreenElement?document.exitFullscreen():root.requestFullscreen().catch(()=>{}),'fb-full'):null));
  const main=h('div',{class:'fb-main'},aside,stage);root.append(main,bar,live);root.setAttribute('role','region');root.setAttribute('aria-label',book.title||'전자책');
  /* ---- 쪽 배치 ---- */
  const single=book.coverSingle!==false;
@@ -299,14 +299,43 @@ function mount(root,book,opt){
  function after(){const n=cur+1;cue();fsHint();live.textContent=n+'쪽';if(panel==='toc'||panel==='text'||panel==='grid')fillPanel();track('page_view_flip',{book:book.slug,page:n});if(opt.hash){try{history.replaceState(null,'','#p'+n)}catch(e){}}opt.onPage&&opt.onPage(cur)}
  /* ---- 전체 화면 안내: 컴퓨터에서 전체 화면이 아니면 표지에는 큰 안내, 다른 쪽에는 구석에 작은 안내. 전체 화면에 들어가면 끝내는 키를 잠깐 알린다 ---- */
  const fsMac=/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent||''),fsKey=fsMac?'⌃⌘F':'F11',fsTitle=[book.title,book.issue].filter(Boolean).join(' ')||'이 책';
- let fsB=null,fsC=null,fsWas=null,fsT=0,fsShut=false;try{fsShut=sessionStorage.getItem('fb-fs-off')==='1'}catch(e){}
+ let fsB=null,fsC=null,fsWas=null,fsT=0,fsShut=false,fsBigDone=false,fsBigT=0,fsChip0=0,fsChipDone=false,fsChipT=0;try{fsShut=sessionStorage.getItem('fb-fs-off')==='1'}catch(e){}
  const isFs=()=>!!document.fullscreenElement||matchMedia('(display-mode: fullscreen)').matches||(Math.abs((window.outerHeight||0)-screen.height)<=2&&Math.abs((window.outerWidth||0)-screen.width)<=2&&Math.abs(innerHeight-screen.height)<=2);
- function fsHint(){if(coarse||opt.preview||dead)return;const fs=isFs(),api=!!document.fullscreenElement,cover=cur===0;
-  if(!fsB){fsB=h('div',{class:'fb-fsb',role:'note'},h('span',{class:'fb-fsk'},fsKey),h('p',null,h('b',null,`${fsKey} 키를 누르면 전체 화면으로 볼 수 있습니다.`),h('span',null,`더 넓은 화면에서 「${fsTitle}」를 편하게 읽어 보세요. 전체 화면에서 나올 때도 ${fsKey}를 누르면 됩니다.`)),h('button',{type:'button',class:'fb-fsx','aria-label':'안내 닫기',title:'안내 닫기',on:{click:()=>{fsShut=true;try{sessionStorage.setItem('fb-fs-off','1')}catch(e){}fsHint()}}},'×'));fsC=h('div',{class:'fb-fsc','aria-hidden':'true'});root.append(fsB,fsC)}
-  fsB.hidden=fs||!cover||fsShut;
-  clearTimeout(fsT);if(fs){fsC.textContent=`전체 화면 끝내기: ${api?'Esc':fsKey}`;if(fsWas===false){fsC.classList.add('on');fsT=setTimeout(()=>fsC.classList.remove('on'),4000)}else if(fsWas==null)fsC.classList.remove('on')}else{fsC.textContent=`전체 화면 켜기·끄기: ${fsKey}`;fsC.classList.toggle('on',!cover||fsShut)}
+ /* 큰 안내는 지면을 가리지 않는 빈 곳(오른쪽 → 왼쪽 → 아래)에 둔다. 자리가 없으면 큰 안내 없이 작은 안내만 */
+ function fsPlace(){const R0=root.getBoundingClientRect(),k=(root.offsetWidth/R0.width)||1,P=[...root.querySelectorAll('.fb-page')].map(e=>e.getBoundingClientRect()).filter(r=>r.width>20&&r.right>R0.left&&r.left<R0.right);if(!P.length)return false;
+  const L=Math.min(...P.map(r=>r.left)),T=Math.min(...P.map(r=>r.top)),Rt=Math.max(...P.map(r=>r.right)),B=Math.max(...P.map(r=>r.bottom)),bar=root.querySelector('.fb-bar'),bt=bar&&!root.classList.contains('fb-hide')?bar.getBoundingClientRect().top:R0.bottom,g=16;
+  const put=(x,y)=>{fsB.style.left=(x-R0.left)*k+'px';fsB.style.top=(y-R0.top)*k+'px'};
+  fsB.classList.add('side');let w=fsB.offsetWidth/k,hh=fsB.offsetHeight/k;
+  if(R0.right-Rt>=w+g*2){put(Rt+g,Math.max(T,B-hh));return true}
+  if(L-R0.left>=w+g*2){put(L-g-w,Math.max(T,B-hh));return true}
+  fsB.classList.remove('side');w=fsB.offsetWidth/k;hh=fsB.offsetHeight/k;
+  if(bt-B>=hh+g){put(Math.max(R0.left+8,(L+Rt)/2-w/2),B+(bt-B-hh)/2);return true}
+  if(T-R0.top>=hh+g){put(Math.max(R0.left+8,(L+Rt)/2-w/2),(T-R0.top-hh)/2+R0.top);return true}
+  return false}
+ /* 휴대폰·태블릿: F11이 없다. 전체 화면이 되는 기기(안드로이드 등)는 처음 한 번 누를 때 저절로 전체 화면으로 바꾸고(브라우저는 누르기 없이 바꾸는 것을 막는다), 나갈 때는 뒤로가기. 아이폰은 책 한 부분만 전체 화면을 못 하니 Safari 도구 막대 가리기를 알려 준다 */
+ const fsUA=navigator.userAgent||'',fsMob=coarse||/Android|iPhone|iPad|iPod|Mobi/i.test(fsUA)||(navigator.maxTouchPoints>1&&/Macintosh/.test(fsUA)),fsIOS=/iPhone|iPod/.test(fsUA)||(/iPad|Macintosh/.test(fsUA)&&navigator.maxTouchPoints>1),
+  fsReq=root.requestFullscreen||root.webkitRequestFullscreen,fsCan=!!fsReq&&(document.fullscreenEnabled||document.webkitFullscreenEnabled),fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
+ let fsAuto=false,fsMobWas=null;
+ function fsFlash(t,ms){if(!fsC){fsC=h('div',{class:'fb-fsc m','aria-hidden':'true'});root.append(fsC)}clearTimeout(fsT);clearTimeout(fsChipT);fsC.textContent=t;fsC.classList.remove('dim');fsC.classList.add('on');fsT=setTimeout(()=>fsC.classList.add('dim'),ms||5000);fsChipT=setTimeout(()=>fsC.classList.remove('on','dim'),(ms||5000)*2)}
+ function fsMobile(){if(opt.preview||dead)return;const fs=!!fsEl();
+  if(fsMobWas===null){fsMobWas=fs;if(fs)return;
+   if(fsCan){fsFlash('화면을 한 번 누르면 전체 화면으로 바뀝니다');const go1=e=>{if(fsAuto||e.pointerType==='mouse')return;fsAuto=true;root.removeEventListener('pointerup',go1,true);if(!fsEl()){try{const p=fsReq.call(root);p&&p.catch&&p.catch(()=>{})}catch(err){}}};root.addEventListener('pointerup',go1,true)}
+   else if(fsIOS&&!/CriOS|FxiOS|EdgiOS|KAKAOTALK|NAVER|Instagram|FBAN|Line\//.test(fsUA))fsFlash('더 넓게 보려면 주소창의 ‘가가’ → ‘도구 막대 가리기’를 누르세요',6000);
+   else fsFlash('가로로 돌리면 한 쪽을 더 크게 볼 수 있습니다');
+   return}
+  if(fs&&!fsMobWas)fsFlash('전체 화면을 끝내려면 뒤로가기를 누르세요');else if(!fs&&fsMobWas)fsFlash('전체 화면이 끝났습니다. 아래 ⛶ 단추로 다시 켤 수 있습니다');
+  fsMobWas=fs}
+ function fsHint(){if(fsMob)return fsMobile();if(opt.preview||dead)return;const fs=isFs(),api=!!document.fullscreenElement,cover=cur===0;
+  if(!fsB){fsB=h('div',{class:'fb-fsb',role:'note',hidden:true},h('span',{class:'fb-fsk'},fsKey),h('p',null,h('b',null,`${fsKey} 키를 누르면 전체 화면으로 볼 수 있습니다.`),h('span',null,`더 넓은 화면에서 「${fsTitle}」를 편하게 읽어 보세요. 전체 화면에서 나올 때도 ${fsKey}를 누르면 됩니다.`)),h('button',{type:'button',class:'fb-fsx','aria-label':'안내 닫기',title:'안내 닫기',on:{click:()=>{fsShut=true;try{sessionStorage.setItem('fb-fs-off','1')}catch(e){}fsHint()}}},'×'));fsC=h('div',{class:'fb-fsc','aria-hidden':'true'});root.append(fsB,fsC)}
+  /* 큰 안내: 표지에서만, 5초 뒤 작은 안내로 바뀐다 */
+  let big=!fs&&cover&&!fsShut&&!fsBigDone;if(big){fsB.hidden=false;if(!fsPlace())big=false;else if(!fsBigT)fsBigT=setTimeout(()=>{fsB.classList.add('out');setTimeout(()=>{fsBigDone=true;fsB.classList.remove('out');fsHint()},600)},5000)}fsB.hidden=!big;
+  /* 작은 안내는 알림처럼 한 번만: 5초 진하게 → 5초 흐리게 → 사라짐. 전체 화면에 들어갈 때·나올 때마다 한 번 더 */
+  const flash=t=>{clearTimeout(fsT);clearTimeout(fsChipT);fsC.textContent=t;fsC.classList.remove('dim');fsC.classList.add('on');fsT=setTimeout(()=>fsC.classList.add('dim'),5000);fsChipT=setTimeout(()=>fsC.classList.remove('on','dim'),10000)};
+  if(fs){if(fsWas!==true)flash(`전체 화면 끝내기: ${api?'Esc':fsKey}`)}
+  else if(!big&&(fsWas===true||!fsChip0)){fsChip0=1;flash(`전체 화면 켜기·끄기: ${fsKey}`)}
+  else if(big){fsC.classList.remove('on','dim')}
   fsC.classList.toggle('fs',fs);fsWas=fs}
- window.addEventListener('resize',()=>{clearTimeout(fsHint.t);fsHint.t=setTimeout(fsHint,250)});document.addEventListener('fullscreenchange',()=>setTimeout(fsHint,120));setTimeout(fsHint,700);
+ window.addEventListener('resize',()=>{clearTimeout(fsHint.t);fsHint.t=setTimeout(fsHint,250)});document.addEventListener('fullscreenchange',()=>setTimeout(fsHint,120));document.addEventListener('webkitfullscreenchange',()=>setTimeout(fsHint,120));setTimeout(fsHint,700);
  /* ---- 확대·끌기·넘기기 ---- */
  function setZoom(nz,x,y){z=Math.max(1,Math.min(4,nz));const mx=Math.max(0,(bw*z-W)/2+20),my=Math.max(0,(bh*z-H)/2+20);tx=z===1?0:Math.max(-mx,Math.min(mx,x));ty=z===1?0:Math.max(-my,Math.min(my,y));zoomEl.style.transform=z===1?'':`translate(${tx}px,${ty}px) scale(${z})`;stage.classList.toggle('zoomed',z>1)}
  function zoomTo(nz,cx,cy){finish();nz=Math.max(1,Math.min(4,nz));const r=stage.getBoundingClientRect(),x=(cx==null?r.width/2:cx-r.left)-r.width/2,y=(cy==null?r.height/2:cy-r.top)-r.height/2,k=nz/z;setZoom(nz,x-(x-tx)*k,y-(y-ty)*k)}
@@ -353,5 +382,5 @@ function mount(root,book,opt){
  if(opt.page)cur=Math.min(N-1,opt.page);layout();
  return{go,get page(){return cur},destroy(){dead=true;busy&&busy.cancel();stopAudio();ro.disconnect();window.removeEventListener('keydown',key);window.removeEventListener('hashchange',hashGo);root.textContent='';root.classList.remove('fb','fb-narrow')}}
 }
-window.Flipbook={mount,svg,embed,version:'2.18'};
+window.Flipbook={mount,svg,embed,version:'2.20'};
 })();
