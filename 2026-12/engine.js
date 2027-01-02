@@ -280,9 +280,11 @@ function mount(root,book,opt){
   if(z>1)setZoom(1,0,0);const d=v1>v0?1:-1;sync();after();if(landFit)setTimeout(fitW,fast||calm||opt.still||!curly?30:1000);
   if(fast||calm||opt.still){paint();return}
   if(!curly){if(spread||Math.abs(i-was)>1)paint();else slide(d);return}
-  play(curl(d,v0,v1),0,950,null)}
+  play(curl(d,v0,v1),0,950*SLOW,null)}
  /* ---- 휘는 종이: 쪽을 세로 띠로 나눠 바깥쪽이 먼저 들리도록 띠마다 다른 각도를 준다 ---- */
  const curly=book.flip!=='plain';
+ /* 시험용: 주소에 ?slow=8 이면 넘김을 8배 느리게, ?ff=2~4 는 넘김 그리기 방식 바꿔 보기(세로줄 점검) */
+ const QS=(()=>{try{return new URLSearchParams(location.search)}catch(e){return new URLSearchParams()}})(),SLOW=Math.max(1,Math.min(30,+QS.get('slow')||1)),FF=+QS.get('ff')||1;
  function curl(d,v0,v1){
   const fwd=d>0,pw=spread?bw/2:bw,hx=spread?pw:0,n=pw<420?14:20,w=pw/n,A=viewPages(v0),B=viewPages(v1);let F,K,base;
   if(spread){const[a0,b0]=A,[a1,b1]=B;F=fwd?b0:b1;K=fwd?a1:a0;base=[side('l',fwd?a0:a1,1),side('r',fwd?b1:b0,1)]}
@@ -292,13 +294,13 @@ function mount(root,book,opt){
   const sl=h('div',{class:'fb-cast',style:`left:0;width:${hx}px`}),sr=h('div',{class:'fb-cast',style:`left:${hx}px;width:${pw}px`});bookEl.append(sl,sr);
   const sheet=(i,g)=>{const e=h('div',{class:'fb-sheet',style:`width:${pw}px`},i==null?null:pageEl(i,1),spread?h('div',{class:'fb-gut '+g}):null);e.querySelectorAll('img').forEach(m=>m.decoding='sync');return e};
   const pf=sheet(F,'r'),pk=sheet(K,'l'),leaf=h('div',{class:'fb-leaf',style:`left:${hx}px;width:${pw}px`}),S=[];
-  /* 띠끼리 3px 겹친다(맨 바깥 띠는 겹칠 이웃이 없어 그대로): 크롬은 뒷면이 보이는 띠의 가장자리를 1~2px 흐리게 그려, 겹침이 얇으면 이전 쪽으로 넘길 때 띠마다 흰 세로줄이 보였다 */for(let i=0;i<n;i++){const ov=i<n-1?3:0,sw=w+ov,f=pf.cloneNode(true),k=pk.cloneNode(true);f.style.left=-i*w+'px';k.style.left=(i+1)*w-pw+ov+'px';const lf=h('div',{class:'fb-lit'}),lk=h('div',{class:'fb-lit'}),e=h('div',{class:'fb-strip',style:`width:${sw}px`},h('div',{class:'fb-face'},f,lf),h('div',{class:'fb-face back'},k,lk));leaf.append(e);S.push([e,lf,lk])}
-  bookEl.append(leaf);drawSnaps();
+  /* 띠끼리 3px 겹친다(맨 바깥 띠는 겹칠 이웃이 없어 그대로): 크롬은 뒷면이 보이는 띠의 가장자리를 1~2px 흐리게 그려, 겹침이 얇으면 이전 쪽으로 넘길 때 띠마다 흰 세로줄이 보였다 */for(let i=0;i<n;i++){const ov=i<n-1?(FF===2?6:3):0,sw=w+ov,f=pf.cloneNode(true),k=pk.cloneNode(true);f.style.left=-i*w+'px';k.style.left=(i+1)*w-pw+ov+'px';const lf=h('div',{class:'fb-lit'}),lk=h('div',{class:'fb-lit'}),e=h('div',{class:'fb-strip',style:`width:${sw}px`},h('div',{class:'fb-face'},f,lf),h('div',{class:'fb-face back'},k,lk));leaf.append(e);S.push([e,lf,lk])}
+  if(FF===3)S.forEach(o=>o[0].style.willChange='auto');if(FF===4)S.forEach(o=>o[0].querySelectorAll('.fb-face').forEach(f=>{f.style.backfaceVisibility='visible';f.style.webkitBackfaceVisibility='visible'}));bookEl.append(leaf);drawSnaps();
   const LAG=.62,END=Math.PI*(spread?1:.64),ang=(k,s)=>{const t=Math.max(0,Math.min(1,k*(1+LAG)-LAG*(1-s))),e=(1-Math.cos(Math.PI*t))/2;return END*(fwd?e:1-e)};
   /* 왼쪽 위에서 비추는 빛: 기울면 어두워지고 빛을 마주 보면 살짝 밝아진다 */
   const tone=l=>{const v=.94-l;return v>0?`rgba(22,18,12,${Math.min(.4,v*.42).toFixed(3)})`:`rgba(255,255,255,${Math.min(.35,-v*5).toFixed(3)})`};
   const num=v=>{const[a,b]=viewPages(v);return!spread?0:a==null?-25:b==null?25:0},q0=num(v0),q1=num(v1);
-  return{pw,set(k){let x=0,z=0,hi=0,lo=0,top=0;for(let i=0;i<n;i++){const t=ang(k,(i+.5)/n),c=Math.cos(t),s=Math.sin(t);S[i][0].style.transform=`translate3d(${x}px,0,${z+.5+i*.08}px) rotateY(${-t}rad)`;/* 띠마다 깊이를 조금씩 달리한다: 거의 평평할 때 모든 띠의 깊이가 같으면 크롬이 그리는 차례를 뒤바꿔(뒷면일 때) 겹친 곳이 세로줄로 보인다 */
+  return{pw,set(k){let x=0,z=0,hi=0,lo=0,top=0;for(let i=0;i<n;i++){const t=ang(k,(i+.5)/n),c=Math.cos(t),s=Math.sin(t);S[i][0].style.transform=`translate3d(${x}px,0,${z+.5+i*.08}px) rotateY(${-t}rad)`;if(FF===4){const bk=c<0;S[i][0].children[0].style.visibility=bk?'hidden':'';S[i][0].children[1].style.visibility=bk?'':'hidden'}/* 띠마다 깊이를 조금씩 달리한다: 거의 평평할 때 모든 띠의 깊이가 같으면 크롬이 그리는 차례를 뒤바꿔(뒷면일 때) 겹친 곳이 세로줄로 보인다 */
     const u=ang(k,i/n),v=ang(k,(i+1)/n),lu=.34*Math.sin(u)+.94*Math.cos(u),lv=.34*Math.sin(v)+.94*Math.cos(v);S[i][1].style.background=`linear-gradient(to right,${tone(lu)} 0,${tone(lv)} ${w}px)`;S[i][2].style.background=`linear-gradient(to left,${tone(-lu)} 0,${tone(-lv)} ${w}px)`;/* 명암은 띠 본래 폭(w)에 맞추고 겹친 곳은 끝 색을 이어 준다: 띠 전체 폭에 펼치면 겹친 곳의 명암이 옆 띠와 달라 세로줄이 보인다 */
     x+=w*c;z+=w*s;hi=Math.max(hi,x);lo=Math.min(lo,x);top=Math.max(top,z)}
    const up=top/pw,dk=.42*Math.sqrt(up),cast=(e,r,dir)=>{const p=r/pw*100;e.style.background=r>1&&up>.001?`linear-gradient(to ${dir},rgba(0,0,0,${dk}) 0,rgba(0,0,0,${dk*.75}) ${p*.85}%,transparent ${p+6+up*34}%)`:'none'};if(!spread||base[1])cast(sr,hi,'right');if(spread&&base[0])cast(sl,-lo,'left');
@@ -398,5 +400,5 @@ function mount(root,book,opt){
  if(opt.page)cur=Math.min(N-1,opt.page);layout();
  return{go,get page(){return cur},destroy(){dead=true;try{if(popEl)closePop(true)}catch(e){}busy&&busy.cancel();stopAudio();ro.disconnect();window.removeEventListener('keydown',key);window.removeEventListener('hashchange',hashGo);root.textContent='';root.classList.remove('fb','fb-narrow')}}
 }
-window.Flipbook={mount,svg,embed,version:'2.35'};
+window.Flipbook={mount,svg,embed,version:'2.36'};
 })();
