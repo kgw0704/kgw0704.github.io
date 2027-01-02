@@ -6,6 +6,7 @@ link:'<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3A4.5 4.5 0 0 0 13 4.6l-1 1M14 10a4.
 const svg=n=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+(I[n]||'')+'</svg>';
 /* 글자는 항상 text로 넣어 책 데이터가 HTML로 해석되지 않게 한다 */
 function h(tag,a,...kids){const e=document.createElement(tag);for(const k in a||{}){const v=a[k];if(v==null||v===false)continue;if(k==='icon')e.innerHTML=svg(v);else if(k==='on')for(const n in v)e.addEventListener(n,v[n]);else if(k==='style')e.style.cssText=v;else e.setAttribute(k,v===true?'':v)}for(const c of kids.flat(3))if(c!=null)e.append(c);return e}
+const edt=t=>!!t&&(/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||t.isContentEditable);
 const safe=u=>/^(https?:|mailto:|tel:)/i.test(u=(u||'').trim())?u:'';
 function embed(u){let m;u=safe(u);if(!u)return null;
  if(m=u.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{6,})/))return{src:'https://www.youtube.com/embed/'+m[1]+'?autoplay=1&playsinline=1&rel=0',tall:/shorts\//.test(u)};
@@ -149,7 +150,7 @@ function mount(root,book,opt){
   if(mobDev){[bar,prev,next].forEach(x=>x&&x.addEventListener('pointerdown',()=>lbUi(1)));lb.querySelector('.fb-lbft')?.addEventListener('pointerdown',()=>lbUi(1));setTimeout(()=>lbUi(1),0)}
   stage.addEventListener('wheel',e=>{e.preventDefault();const[px,py]=rel(e);zoomAt(z*Math.exp(-e.deltaY*(e.ctrlKey?.01:.0018)),px,py)},{passive:false});
   /* 단축키 */
-  const key=e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const big=stage.classList.contains('big'),K=e.key;let ok=1;
+  const key=e=>{/* 창이 사라졌거나(미리보기를 닫는 등) 글 입력 칸에서 누른 키는 건드리지 않는다 */if(!lb.isConnected){lb._off&&lb._off();return}if(edt(e.target)&&!lb.contains(e.target))return;if(e.ctrlKey||e.metaKey||e.altKey)return;const big=stage.classList.contains('big'),K=e.key;let ok=1;
    if(K==='Escape'){e.preventDefault();e.stopPropagation();if(help){help=false;keys.hidden=true}else closePop();return}if(K==='+'||K==='=')zoomC(z*1.4);else if(K==='-'||K==='_')zoomC(z/1.4);else if(K==='0')zoomC(1);else if(K==='1')zoomC(1/fit);else if(K==='f'||K==='F'||K==='ㄹ')full();else if(K==='?'||K==='/'){help=!help;keys.hidden=!help}
    else if(K==='ArrowLeft'||K==='ArrowRight'){if(big){tx+=K==='ArrowLeft'?90:-90;img.classList.add('anim');draw()}else if(many)show(k+(K==='ArrowLeft'?-1:1))}else if(K==='ArrowUp'||K==='ArrowDown'){if(big){ty+=K==='ArrowUp'?90:-90;img.classList.add('anim');draw()}}
    else if(K==='PageDown'&&many)show(k+1);else if(K==='PageUp'&&many)show(k-1);else if(K==='Home'&&many)show(0);else if(K==='End'&&many)show(L.length-1);else ok=0;if(ok){e.preventDefault();e.stopPropagation()}};
@@ -201,7 +202,7 @@ function mount(root,book,opt){
  window.addEventListener('popstate',()=>{if(skipPop){skipPop--;return}if(popHist||popEl){popHist=false;closePop(1)}});
  function pop(kids,cls){closePop(1);hideTip();markPop();popBack=document.activeElement;const x=btn('x','닫기 (Esc)',closePop,'fb-x');popEl=h('div',{class:'fb-pop',on:{click:e=>{if(e.target===popEl)closePop()}}},h('div',{class:'fb-dlg '+(cls||''),role:'dialog','aria-modal':'true'},x,kids));
   /* Esc로 창만 닫고 뷰어로 돌아간다(편집기 미리보기에서도 미리보기 전체가 닫히지 않게 먼저 받는다) */
-  const esc=e=>{if(e.key==='Escape'&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();e.stopPropagation();closePop()}};window.addEventListener('keydown',esc,true);popEl._off=()=>window.removeEventListener('keydown',esc,true);root.append(popEl);x.focus()}
+  const esc=e=>{if(!popEl.isConnected){window.removeEventListener('keydown',esc,true);return}if(e.key==='Escape'&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();e.stopPropagation();closePop()}};window.addEventListener('keydown',esc,true);popEl._off=()=>window.removeEventListener('keydown',esc,true);root.append(popEl);x.focus()}
  /* 뺀 곳이 있는 글 상자: 남은 칸만 누를 수 있고, 테두리는 남은 칸의 바깥 둘레만 그린다 */
  function readShape(s){const badge=(x,y)=>h('span',{class:'fb-rb','aria-hidden':'true',style:x==null?'':`right:calc(${(1-x)*100}% + .6cqw);top:calc(${y*100}% + .6cqw)`},h('i',{icon:'read',style:'display:contents'}));if(!s.cut||!s.cut.length)return[badge()];
   /* 상자 가장자리에 가까운 변은 가장자리에 붙이고, 아주 가까운 선끼리는 하나로: 가는 띠가 남아 줄처럼 보이지 않게 */const sn=(v,e)=>v<e?0:v>1-e?1:v,C=s.cut.map(c=>{const x=sn((c[0]-s.x)/s.w,.025),y=sn((c[1]-s.y)/s.h,.02),X=sn((c[0]+c[2]-s.x)/s.w,.025),Y=sn((c[1]+c[3]-s.y)/s.h,.02);return[x,y,X,Y].map(v=>Math.max(0,Math.min(1,v)))}),U=a=>{const o=[];for(const v of [0,1,...a].sort((p,q)=>p-q))if(!o.length||v-o[o.length-1]>.015)o.push(v);else if(v===1)o[o.length-1]=1;return o},X=U(C.flatMap(c=>[c[0],c[2]])),Y=U(C.flatMap(c=>[c[1],c[3]])),free=(i,j)=>i>=0&&j>=0&&i<X.length-1&&j<Y.length-1&&!C.some(c=>{const x=(X[i]+X[i+1])/2,y=(Y[j]+Y[j+1])/2;return x>c[0]&&x<c[2]&&y>c[1]&&y<c[3]});
@@ -390,7 +391,7 @@ function mount(root,book,opt){
  const hashGo=()=>{const m=location.hash.match(/^#p(\d+)$/);if(m&&+m[1]-1!==cur)go(+m[1]-1,true)};
  if(opt.hash){const m=location.hash.match(/^#p(\d+)$/);if(m&&+m[1]>=1&&+m[1]<=N)cur=+m[1]-1;window.addEventListener('hashchange',hashGo)}
  if(opt.page)cur=Math.min(N-1,opt.page);layout();
- return{go,get page(){return cur},destroy(){dead=true;busy&&busy.cancel();stopAudio();ro.disconnect();window.removeEventListener('keydown',key);window.removeEventListener('hashchange',hashGo);root.textContent='';root.classList.remove('fb','fb-narrow')}}
+ return{go,get page(){return cur},destroy(){dead=true;try{if(popEl)closePop(true)}catch(e){}busy&&busy.cancel();stopAudio();ro.disconnect();window.removeEventListener('keydown',key);window.removeEventListener('hashchange',hashGo);root.textContent='';root.classList.remove('fb','fb-narrow')}}
 }
-window.Flipbook={mount,svg,embed,version:'2.27'};
+window.Flipbook={mount,svg,embed,version:'2.28'};
 })();
