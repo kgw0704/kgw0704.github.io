@@ -232,7 +232,7 @@ function mount(root,book,opt){
  let fontOn=0,rsz=null;const RS=[15,17,19,21,24,27,31];
  function readPop(s,lab,pi){if(!fontOn){fontOn=1;const u=opt.fontCss||R('fonts/myeongjo.css');if(/^\s*@font-face/.test(u||'')){const st=document.createElement('style');st.textContent=u;document.head.append(st)}else if(u)document.head.append(h('link',{rel:'stylesheet',href:u}))}
   if(rsz==null){let v=null;try{v=localStorage.getItem('fb-read-size')}catch(e){}rsz=v!=null&&+v>=0&&+v<RS.length?+v:root.classList.contains('fb-narrow')?2:3}
-  const G=readGroup(s);if(G){const f=G[0];lab=f.s.title||f.s.label||lab;s=f.s;pi=f.pi}const txt=(G?G.map(o=>(o.s.text||'').replace(/\r/g,'').replace(/^(?:[ \t]*\n)+/,'').trimEnd()).filter(Boolean).join('\n\n'):(s.text||'').replace(/\r/g,'').replace(/^(?:[ \t]*\n)+/,'').trimEnd()),art=h('div',{class:'fb-rtx',lang:'ko'},txt?txt.split(/\n[ \t]*\n+/).flatMap(t=>{t=t.replace(/^(?:[ \t]*\n)+/,'').trimEnd();/* ‘#’으로 시작하는 줄이 이어지면 한 제목 안에서 줄만 바꾼다 */const o=[];for(const l of t.split('\n')){const hd=/^\s*#/.test(l),v=hd?l.replace(/^\s*#\s*/,''):l.replace(/^[ \t\u3000]+/,m=>m.replace(/\t/g,'    ').replace(/\u3000/g,'  ').replace(/ /g,'\u00a0')),e=o[o.length-1];if(e&&e.hd===hd)e.t.push(v);else o.push({hd,t:[v]})}return o.map(g=>h(g.hd?'h3':'p',null,fmt(g.t.join('\n'))))}):h('p',null,'글이 아직 없습니다.')),
+  const G=readGroup(s);if(G){const f=G[0];lab=f.s.title||f.s.label||lab;s=f.s;pi=f.pi}const txt=(G?G.map(o=>(o.s.text||'').replace(/\r/g,'').replace(/^(?:[ \t]*\n)+/,'').trimEnd()).filter(Boolean).join('\n\n'):(s.text||'').replace(/\r/g,'').replace(/^(?:[ \t]*\n)+/,'').trimEnd()),art=h('div',{class:'fb-rtx',lang:'ko'},txt?txt.split(/\n[ \t]*\n+/).flatMap(t=>{t=t.replace(/^(?:[ \t]*\n)+/,'').trimEnd();/* ‘#’으로 시작하는 줄이 이어지면 한 제목 안에서 줄만 바꾼다 */const o=[];for(const l of t.split('\n')){const hd=/^\s*#/.test(l),v=(hd?l.replace(/^\s*#\s*/,''):l.replace(/^[ \t\u3000]+/,m=>m.replace(/\t/g,'    ').replace(/\u3000/g,'  ').replace(/ /g,'\u00a0'))).replace(/(\S)((?: |\t){2,}|\t)/g,(m,c,b)=>{/* 줄 중간의 빈칸 여러 개(탭은 4칸)도 그대로 보이게: 마지막 한 칸만 보통 빈칸으로 두어 줄은 바뀔 수 있게 한다 */const n=b.replace(/\t/g,'    ').length;return c+'\u00a0'.repeat(n-1)+' '}),e=o[o.length-1];if(e&&e.hd===hd)e.t.push(v);else o.push({hd,t:[v]})}return o.map(g=>h(g.hd?'h3':'p',null,fmt(g.t.join('\n'))))}):h('p',null,'글이 아직 없습니다.')),
    z=d=>{rsz=Math.max(0,Math.min(RS.length-1,rsz+d));art.style.fontSize=RS[rsz]+'px';art.style.lineHeight=Math.round(RS[rsz]*1.95)+'px';mi.disabled=!rsz;pl.disabled=rsz>=RS.length-1;try{localStorage.setItem('fb-read-size',rsz)}catch(e){}},
    mi=h('button',{type:'button',class:'fb-rz','aria-label':'글자 작게',title:'글자 작게',on:{click:()=>z(-1)}},'가',h('i',{icon:'minus',style:'display:contents'})),pl=h('button',{type:'button',class:'fb-rz','aria-label':'글자 크게',title:'글자 크게',on:{click:()=>z(1)}},'가',h('i',{icon:'plus',style:'display:contents'}));
   /* 같은 화면의 글 상자가 여럿이면 앞뒤 글을 이어서 읽는 단추 */
@@ -302,7 +302,8 @@ function mount(root,book,opt){
   const fr=t=>{if(busy!==tok)return;t0=t0||t;const u=Math.min(1,(t-t0)/ms),e=from?1-Math.pow(1-u,2.2):u<.5?2*u*u*.6+u*.4:1-(2*(1-u)*(1-u)*.6+(1-u)*.4);c.set(from+(to-from)*e);if(u<1)tok.r=requestAnimationFrame(fr);else end()};tok.r=requestAnimationFrame(fr)}
  function slide(d,from){const tok={cancel(){clearTimeout(tok.t)}};busy=tok;const tr=trackEl;tr.style.transition='transform .28s ease-out';tr.style.transform=`translateX(${-d*gap()}px)`;tok.t=setTimeout(()=>{if(busy===tok)paint()},300)}
  let quietHash=false;
- function after(){const n=cur+1;cue();fsHint();live.textContent=n+'쪽';if(panel==='toc'||panel==='text'||panel==='grid')fillPanel();track('page_view_flip',{book:book.slug,page:n});if(opt.hash){try{history.replaceState(null,'','#p'+n)}catch(e){}}opt.onPage&&opt.onPage(cur)}
+ let tipT=0;function tipFlash(){root.classList.add('fb-tipon');clearTimeout(tipT);tipT=setTimeout(()=>root.classList.remove('fb-tipon'),3500)}
+  function after(){const n=cur+1;cue();tipFlash();fsHint();live.textContent=n+'쪽';if(panel==='toc'||panel==='text'||panel==='grid')fillPanel();track('page_view_flip',{book:book.slug,page:n});if(opt.hash){try{history.replaceState(null,'','#p'+n)}catch(e){}}opt.onPage&&opt.onPage(cur)}
  /* ---- 전체 화면 안내: 컴퓨터에서 전체 화면이 아니면 표지에는 큰 안내, 다른 쪽에는 구석에 작은 안내. 전체 화면에 들어가면 끝내는 키를 잠깐 알린다 ---- */
  const fsMac=/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent||''),fsKey=fsMac?'⌃⌘F':'F11',fsTitle=[book.title,book.issue].filter(Boolean).join(' ')||'이 책';
  let fsB=null,fsC=null,fsWas=null,fsT=0,fsShut=false,fsBigDone=false,fsBigT=0,fsChip0=0,fsChipDone=false,fsChipT=0;try{fsShut=sessionStorage.getItem('fb-fs-off')==='1'}catch(e){}
@@ -341,7 +342,7 @@ function mount(root,book,opt){
   else if(!big&&(fsWas===true||!fsChip0)){fsChip0=1;flash(`전체 화면 켜기·끄기: ${fsKey}`)}
   else if(big){fsC.classList.remove('on','dim')}
   fsC.classList.toggle('fs',fs);fsWas=fs}
- window.addEventListener('resize',()=>{clearTimeout(fsHint.t);fsHint.t=setTimeout(fsHint,250)});document.addEventListener('fullscreenchange',()=>setTimeout(fsHint,120));document.addEventListener('webkitfullscreenchange',()=>setTimeout(fsHint,120));setTimeout(fsHint,700);
+ window.addEventListener('resize',()=>{clearTimeout(fsHint.t);fsHint.t=setTimeout(fsHint,250)});document.addEventListener('fullscreenchange',()=>setTimeout(fsHint,120));document.addEventListener('webkitfullscreenchange',()=>setTimeout(fsHint,120));setTimeout(fsHint,700);setTimeout(tipFlash,500);
  /* ---- 확대·끌기·넘기기 ---- */
  /* 고화질 쪽: 크게 볼 때(확대하거나 큰 화면) 기본 쪽 그림보다 더 많은 점이 필요하면, 책에 들어 있는 고화질 그림(p.hd)으로 바꿔 끼운다 */
   const hdOk=new Set();let hdT=0;const hdAny=pages.some(p=>p.hd);
@@ -391,5 +392,5 @@ function mount(root,book,opt){
  if(opt.page)cur=Math.min(N-1,opt.page);layout();
  return{go,get page(){return cur},destroy(){dead=true;busy&&busy.cancel();stopAudio();ro.disconnect();window.removeEventListener('keydown',key);window.removeEventListener('hashchange',hashGo);root.textContent='';root.classList.remove('fb','fb-narrow')}}
 }
-window.Flipbook={mount,svg,embed,version:'2.24'};
+window.Flipbook={mount,svg,embed,version:'2.26'};
 })();
