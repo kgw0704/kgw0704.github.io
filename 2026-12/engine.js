@@ -196,10 +196,10 @@ function mount(root,book,opt){
   pop([h('h2',null,s.q||'퀴즈'),body,res])}
  /* ---- 팝업·알림·소리 ---- */
  let popEl=null,popBack=null;
- let popAfter=null;function closePop(keep){let aft=null;if(popEl){if(popAfter&&popAfter.el===popEl)aft=popAfter.fn;popAfter=null;popEl._off&&popEl._off();popEl.remove();popEl=null;popBack&&popBack.isConnected&&popBack.focus()}if(!keep&&!aft&&popHist){popHist=false;skipPop++;try{history.back()}catch(e){skipPop--}}if(aft)setTimeout(aft)}
+ let popAfter=null;function closePop(keep){keep=keep===true||keep===1;/* 닫기 단추는 클릭 이벤트를 넘기므로 참/1일 때만 ‘기록 그대로 두기’ */let aft=null;if(popEl){if(popAfter&&popAfter.el===popEl)aft=popAfter.fn;popAfter=null;popEl._off&&popEl._off();popEl.remove();popEl=null;popBack&&popBack.isConnected&&popBack.focus()}if(!keep&&!aft&&popHist){popHist=false;skipPop++;try{history.back()}catch(e){skipPop--}}if(aft)setTimeout(aft)}
  /* 휴대폰 뒤로가기로 창만 닫는다: 창을 열 때 기록을 하나 쌓고, 뒤로가기가 오면 창을 닫는다 */
  let popHist=false,skipPop=0;const markPop=()=>{if(popHist)return;try{history.pushState({fbpop:1},'');popHist=true}catch(e){}};
- window.addEventListener('popstate',()=>{if(skipPop){skipPop--;return}if(popHist||popEl){popHist=false;closePop(1)}});
+ window.addEventListener('popstate',()=>{if(skipPop){skipPop--;/* 창을 닫으며 쌓았던 기록을 지운 것: 주소의 쪽 번호가 창을 열 때의 쪽으로 돌아가 있으므로 지금 보는 쪽으로 고쳐, 책이 엉뚱한 쪽으로 넘어가지 않게 한다 */if(opt.hash){try{history.replaceState(null,'','#p'+(cur+1))}catch(e){}}return}if(popHist||popEl){popHist=false;closePop(1)}});
  function pop(kids,cls){closePop(1);hideTip();markPop();popBack=document.activeElement;const x=btn('x','닫기 (Esc)',closePop,'fb-x');popEl=h('div',{class:'fb-pop',on:{click:e=>{if(e.target===popEl)closePop()}}},h('div',{class:'fb-dlg '+(cls||''),role:'dialog','aria-modal':'true'},x,kids));
   /* Esc로 창만 닫고 뷰어로 돌아간다(편집기 미리보기에서도 미리보기 전체가 닫히지 않게 먼저 받는다) */
   const esc=e=>{if(!popEl.isConnected){window.removeEventListener('keydown',esc,true);return}if(e.key==='Escape'&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();e.stopPropagation();closePop()}};window.addEventListener('keydown',esc,true);popEl._off=()=>window.removeEventListener('keydown',esc,true);root.append(popEl);x.focus()}
@@ -292,14 +292,14 @@ function mount(root,book,opt){
   const sl=h('div',{class:'fb-cast',style:`left:0;width:${hx}px`}),sr=h('div',{class:'fb-cast',style:`left:${hx}px;width:${pw}px`});bookEl.append(sl,sr);
   const sheet=(i,g)=>{const e=h('div',{class:'fb-sheet',style:`width:${pw}px`},i==null?null:pageEl(i,1),spread?h('div',{class:'fb-gut '+g}):null);e.querySelectorAll('img').forEach(m=>m.decoding='sync');return e};
   const pf=sheet(F,'r'),pk=sheet(K,'l'),leaf=h('div',{class:'fb-leaf',style:`left:${hx}px;width:${pw}px`}),S=[];
-  for(let i=0;i<n;i++){const f=pf.cloneNode(true),k=pk.cloneNode(true);f.style.left=-i*w+'px';k.style.left=(i+1)*w-pw+.8+'px';const lf=h('div',{class:'fb-lit'}),lk=h('div',{class:'fb-lit'}),e=h('div',{class:'fb-strip',style:`width:${w+.8}px`},h('div',{class:'fb-face'},f,lf),h('div',{class:'fb-face back'},k,lk));leaf.append(e);S.push([e,lf,lk])}
+  const ov=.8,sw=w+ov;for(let i=0;i<n;i++){const f=pf.cloneNode(true),k=pk.cloneNode(true);f.style.left=-i*w+'px';k.style.left=(i+1)*w-pw+ov+'px';const lf=h('div',{class:'fb-lit'}),lk=h('div',{class:'fb-lit'}),e=h('div',{class:'fb-strip',style:`width:${sw}px`},h('div',{class:'fb-face'},f,lf),h('div',{class:'fb-face back'},k,lk));leaf.append(e);S.push([e,lf,lk])}
   bookEl.append(leaf);drawSnaps();
   const LAG=.62,END=Math.PI*(spread?1:.64),ang=(k,s)=>{const t=Math.max(0,Math.min(1,k*(1+LAG)-LAG*(1-s))),e=(1-Math.cos(Math.PI*t))/2;return END*(fwd?e:1-e)};
   /* 왼쪽 위에서 비추는 빛: 기울면 어두워지고 빛을 마주 보면 살짝 밝아진다 */
   const tone=l=>{const v=.94-l;return v>0?`rgba(22,18,12,${Math.min(.4,v*.42).toFixed(3)})`:`rgba(255,255,255,${Math.min(.35,-v*5).toFixed(3)})`};
   const num=v=>{const[a,b]=viewPages(v);return!spread?0:a==null?-25:b==null?25:0},q0=num(v0),q1=num(v1);
-  return{pw,set(k){let x=0,z=0,hi=0,lo=0,top=0;for(let i=0;i<n;i++){const t=ang(k,(i+.5)/n),c=Math.cos(t),s=Math.sin(t);S[i][0].style.transform=`translate3d(${x}px,0,${z+.5}px) rotateY(${-t}rad)`;
-    const u=ang(k,i/n),v=ang(k,(i+1)/n),lu=.34*Math.sin(u)+.94*Math.cos(u),lv=.34*Math.sin(v)+.94*Math.cos(v);S[i][1].style.background=`linear-gradient(to right,${tone(lu)},${tone(lv)})`;S[i][2].style.background=`linear-gradient(to left,${tone(-lu)},${tone(-lv)})`;
+  return{pw,set(k){let x=0,z=0,hi=0,lo=0,top=0;for(let i=0;i<n;i++){const t=ang(k,(i+.5)/n),c=Math.cos(t),s=Math.sin(t);S[i][0].style.transform=`translate3d(${x}px,0,${z+.5+i*.08}px) rotateY(${-t}rad)`;/* 띠마다 깊이를 조금씩 달리한다: 거의 평평할 때 모든 띠의 깊이가 같으면 크롬이 그리는 차례를 뒤바꿔(뒷면일 때) 겹친 곳이 세로줄로 보인다 */
+    const u=ang(k,i/n),v=ang(k,(i+1)/n),lu=.34*Math.sin(u)+.94*Math.cos(u),lv=.34*Math.sin(v)+.94*Math.cos(v);S[i][1].style.background=`linear-gradient(to right,${tone(lu)} 0,${tone(lv)} ${w}px)`;S[i][2].style.background=`linear-gradient(to left,${tone(-lu)} 0,${tone(-lv)} ${w}px)`;/* 명암은 띠 본래 폭(w)에 맞추고 겹친 곳은 끝 색을 이어 준다: 띠 전체 폭에 펼치면 겹친 곳의 명암이 옆 띠와 달라 세로줄이 보인다 */
     x+=w*c;z+=w*s;hi=Math.max(hi,x);lo=Math.min(lo,x);top=Math.max(top,z)}
    const up=top/pw,dk=.42*Math.sqrt(up),cast=(e,r,dir)=>{const p=r/pw*100;e.style.background=r>1&&up>.001?`linear-gradient(to ${dir},rgba(0,0,0,${dk}) 0,rgba(0,0,0,${dk*.75}) ${p*.85}%,transparent ${p+6+up*34}%)`:'none'};if(!spread||base[1])cast(sr,hi,'right');if(spread&&base[0])cast(sl,-lo,'left');
    if(!spread){const g=fwd?1-k:k;leaf.style.opacity=Math.min(1,g/.12)}
@@ -398,5 +398,5 @@ function mount(root,book,opt){
  if(opt.page)cur=Math.min(N-1,opt.page);layout();
  return{go,get page(){return cur},destroy(){dead=true;try{if(popEl)closePop(true)}catch(e){}busy&&busy.cancel();stopAudio();ro.disconnect();window.removeEventListener('keydown',key);window.removeEventListener('hashchange',hashGo);root.textContent='';root.classList.remove('fb','fb-narrow')}}
 }
-window.Flipbook={mount,svg,embed,version:'2.32'};
+window.Flipbook={mount,svg,embed,version:'2.34'};
 })();
