@@ -1,7 +1,7 @@
 /* 플립북 뷰어 엔진 2.2 — window.Flipbook.mount(요소, 책 데이터, 옵션) */
 (function(){
 'use strict';
-const I={hint:'<path d="M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-7l-4 3.5V16H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/><path d="M12 8.5v.1M12 11v2.5"/>',zoomin:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5M10.5 7.5v6M7.5 10.5h6"/>',read:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5M7.5 9h6M7.5 12h4.5"/>',minus:'<path d="M6 12h12"/>',plus:'<path d="M6 12h12M12 6v12"/>',out:'<path d="M8 16 17 7M9.5 7H17v7.5"/>',first:'<path d="M6 4v16M19 5l-8 7 8 7"/>',last:'<path d="M18 4v16M5 5l8 7-8 7"/>',home:'<path d="M3 5.5c3-1.3 6-1.3 9 .7 3-2 6-2 9-.7V19c-3-1.3-6-1.3-9 .7-3-2-6-2-9-.7zM12 6.2v13.5"/>',prev:'<path d="M15 4 7 12l8 8"/>',next:'<path d="m9 4 8 8-8 8"/>',toc:'<path d="M4 6h1M4 12h1M4 18h1M9 6h11M9 12h11M9 18h11"/>',grid:'<rect x="4" y="4" width="6.5" height="6.5"/><rect x="13.5" y="4" width="6.5" height="6.5"/><rect x="4" y="13.5" width="6.5" height="6.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5"/>',search:'<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',text:'<path d="M4 6V4h16v2M12 4v16M9 20h6"/>',share:'<circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="m8.4 10.8 7.2-4.4M8.4 13.2l7.2 4.4"/>',full:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',x:'<path d="m6 6 12 12M18 6 6 18"/>',one:'<rect x="7" y="4" width="10" height="16"/>',two:'<rect x="3" y="5" width="9" height="14"/><rect x="12" y="5" width="9" height="14"/>',pdf:'<path d="M12 4v11m-5-5 5 5 5-5M4 20h16"/>',
+const I={hint:'<path d="M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-7l-4 3.5V16H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/><path d="M12 8.5v.1M12 11v2.5"/>',zoomin:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5M10.5 7.5v6M7.5 10.5h6"/>',read:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5M7.5 9h6M7.5 12h4.5"/>',minus:'<path d="M6 12h12"/>',plus:'<path d="M6 12h12M12 6v12"/>',out:'<path d="M8 16 17 7M9.5 7H17v7.5"/>',first:'<path d="M6 4v16M19 5l-8 7 8 7"/>',last:'<path d="M18 4v16M5 5l8 7-8 7"/>',home:'<path d="M3 5.5c3-1.3 6-1.3 9 .7 3-2 6-2 9-.7V19c-3-1.3-6-1.3-9 .7-3-2-6-2-9-.7zM12 6.2v13.5"/>',prev:'<path d="M15 4 7 12l8 8"/>',next:'<path d="m9 4 8 8-8 8"/>',toc:'<path d="M4 6h1M4 12h1M4 18h1M9 6h11M9 12h11M9 18h11"/>',grid:'<rect x="4" y="4" width="6.5" height="6.5"/><rect x="13.5" y="4" width="6.5" height="6.5"/><rect x="4" y="13.5" width="6.5" height="6.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5"/>',search:'<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',text:'<path d="M4 6V4h16v2M12 4v16M9 20h6"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8"/>',share:'<circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="m8.4 10.8 7.2-4.4M8.4 13.2l7.2 4.4"/>',full:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',x:'<path d="m6 6 12 12M18 6 6 18"/>',one:'<rect x="7" y="4" width="10" height="16"/>',two:'<rect x="3" y="5" width="9" height="14"/><rect x="12" y="5" width="9" height="14"/>',pdf:'<path d="M12 4v11m-5-5 5 5 5-5M4 20h16"/>',
 link:'<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3A4.5 4.5 0 0 0 13 4.6l-1 1M14 10a4.5 4.5 0 0 0-6.4 0l-3 3A4.5 4.5 0 0 0 11 19.4l1-1"/>',page:'<path d="M5 12h13m-5-6 6 6-6 6"/>',video:'<path d="M8 5v14l11-7z" fill="currentColor"/>',audio:'<path d="M4 9.500v5h3.500L12 19V5L7.500 9.500zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/>',write:'<path d="M4 20l1.2-4.5L16 4.7l3.3 3.3L8.5 18.8zM13 20h7"/>',gallery:'<rect x="4" y="5" width="16" height="14"/><path d="m4 16 5-5 4 4 2-2 5 4"/>',quiz:'<path d="M9 9a3 3 0 1 1 4.5 2.600c-1 .6-1.500 1.200-1.500 2.400M12 18v.1"/>',note:'<path d="M12 8v.1M12 11.500V17"/><circle cx="12" cy="12" r="9"/>',form:'<rect x="5" y="4" width="14" height="17"/><path d="M9 9h6M9 13h6M9 17h3"/>'};
 const svg=n=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+(I[n]||'')+'</svg>';
 /* 글자는 항상 text로 넣어 책 데이터가 HTML로 해석되지 않게 한다 */
@@ -44,10 +44,31 @@ function mount(root,book,opt){
   bHint=hasHint?btn('hint','안내 꼬리표 끄기',()=>setHints(!hints),'fb-hintb'):null;
  function setHints(v){hints=v;try{localStorage.setItem('fb-hints',v?'on':'off')}catch(e){}root.classList.toggle('fb-nohint',!v);if(bHint){bHint.classList.toggle('off',!v);bHint.setAttribute('aria-pressed',String(v));const t=v?'안내 꼬리표 끄기':'안내 꼬리표 켜기';bHint.title=t;bHint.setAttribute('aria-label',t)}if(!v){hideTip();root.querySelectorAll('.fb-ctip.pin').forEach(e=>e.remove())}toast(v?'안내 꼬리표를 켰습니다':'안내 꼬리표를 껐습니다. 아래 단추로 다시 켤 수 있습니다')}
  if(bHint){bHint.setAttribute('aria-pressed',String(hints));if(!hints){bHint.classList.add('off');bHint.title=bHint.ariaLabel='안내 꼬리표 켜기';bHint.setAttribute('aria-label','안내 꼬리표 켜기');root.classList.add('fb-nohint')}}
+ /* ---- 보기 설정: 책장 넘기는 소리, 넘김 효과(사실적 / 간단하게) ---- */
+ let sndOn=true,fxReal=true;try{sndOn=localStorage.getItem('fb-sound')!=='off';fxReal=localStorage.getItem('fb-fx')!=='simple'}catch(e){}
+ let actx=null,noiseBuf=null;
+ /* 책장 소리: 녹음 파일 없이 만든다. 종이가 들리며 스치는 소리 + 내려앉는 소리 */
+ function flipSound(big){if(!sndOn||calm||opt.still)return;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;actx=actx||new AC();if(actx.state==='suspended')actx.resume();const c=actx,now=c.currentTime+.02,sr=c.sampleRate;
+  /* 갈색 잡음(낮은 소리 쪽): 종이가 공기를 스치는 소리의 바탕 */
+  if(!noiseBuf){const n=Math.floor(sr*2);noiseBuf=c.createBuffer(1,n,sr);const d=noiseBuf.getChannelData(0);let b=0;for(let i=0;i<n;i++){b=(b+.02*(Math.random()*2-1))/1.02;d[i]=b*3.5}}
+  const out=c.createGain();out.gain.value=.32;const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2600;lp.Q.value=.3;lp.connect(out);out.connect(c.destination);
+  const r=.92+Math.random()*.16,T=(big?1.05:.9)*r;
+  /* 스치는 소리: 천천히 커졌다가 잦아든다. 종이 떨림처럼 소리 크기가 살짝 출렁인다 */
+  {const src=c.createBufferSource();src.buffer=noiseBuf;const bp=c.createBiquadFilter();bp.type='bandpass';bp.Q.value=.55;bp.frequency.setValueAtTime(700,now);bp.frequency.linearRampToValueAtTime(1500,now+T*.45);bp.frequency.linearRampToValueAtTime(800,now+T*.85);
+   const g=c.createGain();g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(.55,now+T*.32);g.gain.linearRampToValueAtTime(.42,now+T*.6);g.gain.linearRampToValueAtTime(0,now+T*.88);
+   const fl=c.createGain();fl.gain.value=1;const lfo=c.createOscillator();lfo.frequency.value=9+Math.random()*4;const ld=c.createGain();ld.gain.value=.22;lfo.connect(ld);ld.connect(fl.gain);
+   src.connect(bp);bp.connect(g);g.connect(fl);fl.connect(lp);src.start(now,Math.random()*.8,T+.1);lfo.start(now);src.stop(now+T+.1);lfo.stop(now+T+.1)}
+  /* 내려앉는 소리: 낮고 부드럽게 */
+  {const t0=now+T*.8,src=c.createBufferSource();src.buffer=noiseBuf;const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=480;const g=c.createGain();g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.5,t0+.03);g.gain.exponentialRampToValueAtTime(.001,t0+.26);src.connect(f);f.connect(g);g.connect(out);src.start(t0,Math.random(),.3);src.stop(t0+.3)}
+ }catch(e){}}
+ function setPanel(){const ck=(lab,on,fn,hint)=>{const i=h('input',{type:'checkbox'});i.checked=on;i.addEventListener('change',()=>fn(i.checked));return h('label',{class:'fb-set'},i,h('span',null,h('b',null,lab),hint?h('small',null,hint):null))};
+  pop([h('h2',null,'보기 설정'),ck('책장 넘기는 소리',sndOn,v=>{sndOn=v;try{localStorage.setItem('fb-sound',v?'on':'off')}catch(e){}if(v)flipSound()},'쪽을 넘길 때 종이 소리를 냅니다'),
+   ck('사실적인 넘김 효과',fxReal,v=>{fxReal=v;try{localStorage.setItem('fb-fx',v?'real':'simple')}catch(e){}paint()},'책장이 비스듬히 휘며 넘어가고, 책 양옆에 남은 책장이 겹쳐 보입니다. 끄면 간단한 넘김으로 봅니다'),
+   calm?h('p',{class:'fb-m'},'이 기기는 ‘동작 줄이기’가 켜져 있어 넘김 효과와 소리 없이 쪽이 바뀝니다.'):null],'fb-setp')}
  const bar=h('div',{class:'fb-bar'},prog,h('div',{class:'fb-row'},h('div',{class:'fb-num'},num,h('span',null,'/ '+N)),jumpEl,h('div',{class:'fb-title'},[book.title,book.issue].filter(Boolean).join(' ')),
   btn('minus','축소',()=>zoomTo(z/1.4),'fb-wide'),btn('plus','확대',()=>zoomTo(z*1.4),'fb-wide'),bMode,tabs.grid,tabs.toc,tabs.search,tabs.text,
   book.pdf?btn('pdf','PDF 내려받기',()=>{track('pdf_download',{book:book.slug});const a=h('a',{href:R(book.pdf),download:(book.slug||'book')+'.pdf'});document.body.append(a);a.click();a.remove()},'fb-wide'):null,
-  bHint,btn('share','공유',share),fsOK?btn('full','전체 화면',()=>document.fullscreenElement?document.exitFullscreen():root.requestFullscreen().catch(()=>{}),'fb-full'):null));
+  bHint,btn('gear','보기 설정',setPanel),btn('share','공유',share),fsOK?btn('full','전체 화면',()=>document.fullscreenElement?document.exitFullscreen():root.requestFullscreen().catch(()=>{}),'fb-full'):null));
  const main=h('div',{class:'fb-main'},aside,stage);root.append(main,bar,live);root.setAttribute('role','region');root.setAttribute('aria-label',book.title||'전자책');
  /* ---- 쪽 배치 ---- */
  const single=book.coverSingle!==false;
@@ -259,9 +280,15 @@ function mount(root,book,opt){
  function side(which,i,quiet){if(i==null)return null;const e=h('div',{class:'fb-side',style:(which==='l'?'left:0':'left:50%')+';width:50%'},pageEl(i,quiet),h('div',{class:'fb-gut '+which}));return e}
  function shift(v){const[a,b]=viewPages(v);return a==null?'-25% 0':b==null?'25% 0':'0 0'}
  function shadow(v){const[a,b]=viewPages(v);return h('div',{class:'fb-shadow',style:a==null?'left:50%;width:50%':b==null?'left:0;width:50%':'left:0;width:100%'})}
+ /* 남은 책장: 펼친 만큼 왼쪽(앞)에는 책장이 쌓이고 오른쪽(뒤)에는 줄어든다. 바깥 옆과 아래에 종이 가장자리가 겹쳐 보인다 */
+ function stacks(v){if(!fxReal||!spread)return[];const[a,b]=viewPages(v),o=[],T=k=>Math.min(bw*.013,Math.max(k>0?1.6:0,k*.24));
+  const mk=(sd,k)=>{const d=T(k);if(d<.5)return;o.push(h('div',{class:'fb-stk '+sd,style:`${sd==='l'?'right':'left'}:100%;width:${d}px;--d:${d}px`}),h('div',{class:'fb-stk b '+sd,style:`--d:${d}px`}))};
+  if(a!=null)mk('l',Math.ceil(a/2));if(b!=null)mk('r',Math.ceil((N-1-b)/2));
+  /* 닫힌 책(표지·뒤표지만 보일 때): 책등 쪽 가장자리에 둥근 책등 */
+  const D=T(Math.ceil(N/2));if(a==null&&b!=null)o.push(h('div',{class:'fb-spc l',style:`right:50%;width:${D}px`}));if(b==null&&a!=null)o.push(h('div',{class:'fb-spc r',style:`left:50%;width:${D}px`}));return o}
  let shown='';
  function paint(){if(dead)return;busy=null;bookEl.querySelectorAll('video').forEach(v=>v.pause());dubStop=null;VO=VS;VS={};paintNo++;bookEl.textContent='';shown=spread+'|'+cur;const v=viewOf(cur);
-  if(spread){const[a,b]=viewPages(v);bookEl.style.translate=shift(v).replace(' 0','')+' 0';for(const e of[shadow(v),side('l',a),side('r',b)])e&&bookEl.append(e)}
+  if(spread){const[a,b]=viewPages(v);bookEl.style.translate=shift(v).replace(' 0','')+' 0';for(const e of[...stacks(v),shadow(v),side('l',a),side('r',b)])e&&bookEl.append(e)}
   else{bookEl.style.translate='0 0';trackEl=h('div',{class:'fb-track'});for(const d of[-1,0,1]){const i=cur+d;if(i>=0&&i<N)trackEl.append(h('div',{class:'fb-cell',style:`left:${d*gap()}px`},pageEl(i,d!==0)))}bookEl.append(trackEl)}
   snaps={};for(let d=-2;d<=4;d++){const p=pages[cur+d];if(p){const m=new Image();m.src=R(p.src)}}hdUp()}
  let trackEl=null;const gap=()=>Math.max(bw,W)+16;
@@ -279,8 +306,8 @@ function mount(root,book,opt){
  function go(i,fast){hideTip();i=+i;if(!(i>=0&&i<N))return;finish();const v0=viewOf(cur),v1=viewOf(i);const was=cur;cur=i;if(v0===v1){sync();return}
   if(z>1)setZoom(1,0,0);const d=v1>v0?1:-1;sync();after();if(landFit)setTimeout(fitW,fast||calm||opt.still||!curly?30:1000);
   if(fast||calm||opt.still){paint();return}
-  if(!curly){if(spread||Math.abs(i-was)>1)paint();else slide(d);return}
-  play(curl(d,v0,v1),0,950*SLOW,null)}
+  if(!curly){if(spread||Math.abs(i-was)>1)paint();else slide(d);flipSound();return}
+  flipSound(viewPages(v0).includes(null)||viewPages(v1).includes(null));play(curl(d,v0,v1),0,950*SLOW,null)}
  /* ---- 휘는 종이: 쪽을 세로 띠로 나눠 바깥쪽이 먼저 들리도록 띠마다 다른 각도를 준다 ---- */
  const curly=book.flip!=='plain';
  /* 점검용: 주소에 ?slow=8 이면 넘김을 8배 느리게 */
@@ -290,13 +317,15 @@ function mount(root,book,opt){
   if(spread){const[a0,b0]=A,[a1,b1]=B;F=fwd?b0:b1;K=fwd?a1:a0;base=[side('l',fwd?a0:a1,1),side('r',fwd?b1:b0,1)]}
   else{F=fwd?A[0]:B[0];K=null;base=[h('div',{class:'fb-side',style:'left:0;width:100%'},pageEl(fwd?B[0]:A[0],1))]}
   snapLive();shown='';bookEl.textContent='';bookEl.style.perspective=pw*6+'px';
-  for(const e of base)if(e){bookEl.append(h('div',{class:'fb-shadow',style:e.style.cssText}),e)}
+  for(const e of stacks(v0))bookEl.append(e);for(const e of base)if(e){bookEl.append(h('div',{class:'fb-shadow',style:e.style.cssText}),e)}
+  /* 표지를 넘길 때 책등(두께): 접히는 자리에 책 두께만큼 그늘진 띠 */
+  const cov=spread&&fxReal&&(viewPages(v0).includes(null)||viewPages(v1).includes(null)),D=Math.max(3,Math.min(bw*.013,Math.ceil(N/2)*.24)),spn=cov?h('div',{class:'fb-spn '+(viewPages(v0)[0]==null||viewPages(v1)[0]==null?'r':'l'),style:`left:${viewPages(v0)[0]==null||viewPages(v1)[0]==null?hx-D:hx}px;width:${D}px`}):null;if(spn)bookEl.append(spn);
   const sl=h('div',{class:'fb-cast',style:`left:0;width:${hx}px`}),sr=h('div',{class:'fb-cast',style:`left:${hx}px;width:${pw}px`});bookEl.append(sl,sr);
   const sheet=(i,g)=>{const e=h('div',{class:'fb-sheet',style:`width:${pw}px`},i==null?null:pageEl(i,1),spread?h('div',{class:'fb-gut '+g}):null);e.querySelectorAll('img').forEach(m=>m.decoding='sync');return e};
-  const pf=sheet(F,'r'),pk=sheet(K,'l'),leaf=h('div',{class:'fb-leaf',style:`left:${hx}px;width:${pw}px`}),S=[];
-  /* 띠끼리 6px 겹친다(맨 바깥 띠는 겹칠 이웃이 없어 그대로): 크롬은 뒷면이 보이는 띠의 가장자리를 흐리게 그려, 겹침이 얇으면 이전 쪽으로 넘길 때 띠마다 흰 세로줄이 보였다(사용자 크롬 일반 창에서 0.8·3px은 줄, 6px은 없음) */for(let i=0;i<n;i++){const ov=i<n-1?6:0,sw=w+ov,f=pf.cloneNode(true),k=pk.cloneNode(true);f.style.left=-i*w+'px';k.style.left=(i+1)*w-pw+ov+'px';const lf=h('div',{class:'fb-lit'}),lk=h('div',{class:'fb-lit'}),e=h('div',{class:'fb-strip',style:`width:${sw}px`},h('div',{class:'fb-face'},f,lf),h('div',{class:'fb-face back'},k,lk));leaf.append(e);S.push([e,lf,lk])}
+  const pf=sheet(F,'r'),pk=sheet(K,'l'),leaf=h('div',{class:'fb-leaf',style:`left:${hx}px;width:${pw}px;transform-origin:0 50% 0`}),S=[];
+  /* 띠끼리 10px 겹친다(맨 바깥 띠는 겹칠 이웃이 없어 그대로; 비스듬히 꼬일 때 띠 위아래 끝이 벌어지는 만큼 더 겹친다): 크롬은 뒷면이 보이는 띠의 가장자리를 흐리게 그려, 겹침이 얇으면 이전 쪽으로 넘길 때 띠마다 흰 세로줄이 보였다(사용자 크롬 일반 창에서 0.8·3px은 줄, 6px은 없음) */for(let i=0;i<n;i++){const ov=i<n-1?10:0,sw=w+ov,f=pf.cloneNode(true),k=pk.cloneNode(true);f.style.left=-i*w+'px';k.style.left=(i+1)*w-pw+ov+'px';const lf=h('div',{class:'fb-lit'}),lk=h('div',{class:'fb-lit'}),e=h('div',{class:'fb-strip',style:`width:${sw}px`},h('div',{class:'fb-face'},f,lf),h('div',{class:'fb-face back'},k,lk));leaf.append(e);S.push([e,lf,lk])}
   bookEl.append(leaf);drawSnaps();
-  const LAG=.62,END=Math.PI*(spread?1:.64),ang=(k,s)=>{const t=Math.max(0,Math.min(1,k*(1+LAG)-LAG*(1-s))),e=(1-Math.cos(Math.PI*t))/2;return END*(fwd?e:1-e)};
+  const TW=fxReal?(fwd?1:-1)*.15:0,/* 아래 귀퉁이가 먼저 들리며 넘어간다 */LAG=fxReal?.7:.62,END=Math.PI*(spread?1:.64),ang=(k,s)=>{const t=Math.max(0,Math.min(1,k*(1+LAG)-LAG*(1-s))),e=(1-Math.cos(Math.PI*t))/2;return END*(fwd?e:1-e)};
   /* 왼쪽 위에서 비추는 빛: 기울면 어두워지고 빛을 마주 보면 살짝 밝아진다 */
   const tone=l=>{const v=.94-l;return v>0?`rgba(22,18,12,${Math.min(.4,v*.42).toFixed(3)})`:`rgba(255,255,255,${Math.min(.35,-v*5).toFixed(3)})`};
   const num=v=>{const[a,b]=viewPages(v);return!spread?0:a==null?-25:b==null?25:0},q0=num(v0),q1=num(v1);
@@ -305,6 +334,10 @@ function mount(root,book,opt){
     x+=w*c;z+=w*s;hi=Math.max(hi,x);lo=Math.min(lo,x);top=Math.max(top,z)}
    const up=top/pw,dk=.42*Math.sqrt(up),cast=(e,r,dir)=>{const p=r/pw*100;e.style.background=r>1&&up>.001?`linear-gradient(to ${dir},rgba(0,0,0,${dk}) 0,rgba(0,0,0,${dk*.75}) ${p*.85}%,transparent ${p+6+up*34}%)`:'none'};if(!spread||base[1])cast(sr,hi,'right');if(spread&&base[0])cast(sl,-lo,'left');
    if(!spread){const g=fwd?1-k:k;leaf.style.opacity=Math.min(1,g/.12)}
+   /* 비스듬히 꼬임: 책장 전체를 책등(접히는 자리) 기준으로 기울인다. 띠마다 따로 기울이지 않아 띠 사이가 벌어지지 않는다.
+      들린 쪽(z)과 바깥 쪽(x)일수록 아래로 내려가 아래 귀퉁이가 먼저 넘어가는 모양 */
+   if(TW){const q=Math.sin(Math.PI*k);leaf.style.transform=`matrix3d(1,${(TW*q*.9).toFixed(4)},0,0,0,1,0,0,0,${(Math.abs(TW)*q*.9).toFixed(4)},1,0,0,0,0,1)`}
+   if(spn)spn.style.opacity=Math.min(1,2.4*Math.sin(Math.PI*k)).toFixed(3);
    const m=(1-Math.cos(Math.PI*k))/2;bookEl.style.translate=q0+(q1-q0)*m+'% 0'}}}
  function play(c,from,ms,back){const tok={cancel(){cancelAnimationFrame(tok.r);clearTimeout(tok.t)}},to=back?0:1;busy=tok;c.set(from);let t0=0;const end=()=>{if(busy===tok){tok.cancel();paint()}};tok.t=setTimeout(end,ms+500);
   const fr=t=>{if(busy!==tok)return;t0=t0||t;const u=Math.min(1,(t-t0)/ms),e=from?1-Math.pow(1-u,2.2):u<.5?2*u*u*.6+u*.4:1-(2*(1-u)*(1-u)*.6+(1-u)*.4);c.set(from+(to-from)*e);if(u<1)tok.r=requestAnimationFrame(fr);else end()};tok.r=requestAnimationFrame(fr)}
@@ -400,5 +433,5 @@ function mount(root,book,opt){
  if(opt.page)cur=Math.min(N-1,opt.page);layout();
  return{go,get page(){return cur},destroy(){dead=true;try{if(popEl)closePop(true)}catch(e){}busy&&busy.cancel();stopAudio();ro.disconnect();window.removeEventListener('keydown',key);window.removeEventListener('hashchange',hashGo);root.textContent='';root.classList.remove('fb','fb-narrow')}}
 }
-window.Flipbook={mount,svg,embed,version:'2.37'};
+window.Flipbook={mount,svg,embed,version:'2.39'};
 })();

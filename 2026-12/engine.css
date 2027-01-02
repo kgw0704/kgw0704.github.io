@@ -312,3 +312,13 @@ html.fb-phl .fb-lbp{height:30px;min-width:50px}
 .fb-rtx .fb-rfig{margin:1.3em 0 1.4em;text-align:center}.fb-rtx .fb-rfig img{max-width:100%;max-height:62vh;height:auto;border-radius:4px;cursor:zoom-in;box-shadow:0 1px 6px rgba(0,0,0,.12)}.fb-rtx .fb-rfig figcaption{margin-top:.6em;font:500 .8em/1.5 'Pretendard','Noto Sans KR','Malgun Gothic',sans-serif;color:#666;white-space:pre-line}
 .fb-rtx .fb-rrow{display:flex;gap:10px;align-items:flex-start;margin:1.3em 0 1.4em}.fb-rtx .fb-rrow .fb-rfig{flex:1 1 0;min-width:0;margin:0}.fb-rtx .fb-rrow .fb-rfig img{width:100%;max-height:none}
 @media (max-width:520px){.fb-rtx .fb-rrow{gap:6px}.fb-rtx .fb-rrow .fb-rfig figcaption{font-size:.72em}}
+
+/* 남은 책장(사실적인 넘김 효과): 옆은 세로 줄, 아래는 가로 줄로 종이 가장자리 */
+.fb-stk{position:absolute;top:calc(var(--d)*.35);height:calc(100% - var(--d)*.2);pointer-events:none;background:repeating-linear-gradient(to right,#fdfcf9 0,#fdfcf9 .9px,#d8d3c9 .9px,#d8d3c9 1.45px);box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.fb-stk.l{border-radius:3px 0 0 3px;background:repeating-linear-gradient(to left,#fdfcf9 0,#fdfcf9 .9px,#d8d3c9 .9px,#d8d3c9 1.45px)}
+.fb-stk.r{border-radius:0 3px 3px 0}
+.fb-stk.b{top:100%;height:calc(var(--d)*.5);box-shadow:none;background:repeating-linear-gradient(to bottom,#fdfcf9 0,#fdfcf9 .9px,#d8d3c9 .9px,#d8d3c9 1.45px)}
+.fb-stk.b.l{right:50%;left:auto;width:calc(50% + var(--d));border-radius:0 0 0 3px}.fb-stk.b.r{left:50%;width:calc(50% + var(--d));border-radius:0 0 3px 0}
+.fb-spn{position:absolute;top:0;height:100%;opacity:0;pointer-events:none;z-index:4;background:linear-gradient(to right,rgba(0,0,0,.28),rgba(0,0,0,0) 35%,rgba(0,0,0,0) 65%,rgba(0,0,0,.22)),repeating-linear-gradient(to right,#fbfaf6 0,#fbfaf6 .9px,#cfc9bd .9px,#cfc9bd 1.5px);box-shadow:0 0 6px rgba(0,0,0,.25)}
+.fb-spc{position:absolute;top:0;height:100%;pointer-events:none;border-radius:6px 0 0 6px;background:linear-gradient(to right,rgba(0,0,0,.42),rgba(0,0,0,.18) 45%,rgba(255,255,255,.14) 75%,rgba(0,0,0,.25));box-shadow:-2px 6px 14px rgba(0,0,0,.2)}.fb-spc.r{border-radius:0 6px 6px 0;background:linear-gradient(to left,rgba(0,0,0,.42),rgba(0,0,0,.18) 45%,rgba(255,255,255,.14) 75%,rgba(0,0,0,.25))}
+.fb-setp{max-width:420px}.fb-set{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid #eee;cursor:pointer}.fb-set input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--fb-accent)}.fb-set span{display:flex;flex-direction:column;gap:3px}.fb-set small{color:#666;font-size:13px;line-height:1.5}
