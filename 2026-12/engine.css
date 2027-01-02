@@ -310,3 +310,5 @@ html.fb-phl .fb-lbp{height:30px;min-width:50px}
 
 /* 글 확대 창 안의 사진 */
 .fb-rtx .fb-rfig{margin:1.3em 0 1.4em;text-align:center}.fb-rtx .fb-rfig img{max-width:100%;max-height:62vh;height:auto;border-radius:4px;cursor:zoom-in;box-shadow:0 1px 6px rgba(0,0,0,.12)}.fb-rtx .fb-rfig figcaption{margin-top:.6em;font:500 .8em/1.5 'Pretendard','Noto Sans KR','Malgun Gothic',sans-serif;color:#666;white-space:pre-line}
+.fb-rtx .fb-rrow{display:flex;gap:10px;align-items:flex-start;margin:1.3em 0 1.4em}.fb-rtx .fb-rrow .fb-rfig{flex:1 1 0;min-width:0;margin:0}.fb-rtx .fb-rrow .fb-rfig img{width:100%;max-height:none}
+@media (max-width:520px){.fb-rtx .fb-rrow{gap:6px}.fb-rtx .fb-rrow .fb-rfig figcaption{font-size:.72em}}
