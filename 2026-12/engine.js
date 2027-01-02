@@ -55,7 +55,7 @@ function mount(root,book,opt){
  const views=()=>viewOf(N-1)+1;
  function pageEl(i,quiet){
   if(i==null)return null;const p=pages[i],e=h('div',{class:'fb-page'}),ar=p.w/p.h;let w=100,hh=100;if(ar>AR*1.005)hh=100*AR/ar;else if(ar<AR*.995)w=100*ar/AR;
-  const inn=h('div',{class:'fb-in',style:`width:${w}%;height:${hh}%`},h('img',{src:R(p.src),alt:(i+1)+'쪽',draggable:'false',decoding:'async'}));
+  const inn=h('div',{class:'fb-in',style:`width:${w}%;height:${hh}%`},h('img',{src:R(p.hd&&hdOk.has(i)?p.hd:p.src),alt:(i+1)+'쪽',draggable:'false',decoding:'async','data-pi':String(i)}));
   /* 두 쪽에 걸친 요소: 왼쪽 쪽에 x+w>1로 저장되어 있으면, 오른쪽 쪽에도 x−1로 옮겨 그린다. 각 쪽이 잘라 내므로 펼치면 하나로 이어 보인다 */
   const L=single?(i%2===0&&i>0?i-1:-1):(i%2===1?i-1:-1),tw=L>=0?(pages[L].spots||[]).filter(s=>s.x+s.w>1.0005&&SPANT[s.type]).map(s=>({...s,x:s.x-1,cut:s.cut&&s.cut.map(c=>[c[0]-1,c[1],c[2],c[3]]),_tw:1})):[];
   /* 투명 그림은 맨 아래에 깔아 다른 요소를 누를 수 있게 한다 */const seenV=new Set();for(const s of [...p.spots||[],...tw].sort((a,b)=>zk(a)-zk(b))){if(s.type==='video'&&s.file){const k=s.file+'|'+s.x.toFixed(3)+s.y.toFixed(3)+s.w.toFixed(3)+s.h.toFixed(3);if(seenV.has(k))continue;seenV.add(k)}const el=spotEl(s,i,quiet);if(el&&(s._tw||s.x+s.w>1.0005)&&!s.join){el.classList.add('fb-span');el.dataset.sid=s.id}inn.append(el)}e.append(inn);return e}
@@ -257,7 +257,7 @@ function mount(root,book,opt){
  function paint(){if(dead)return;busy=null;bookEl.querySelectorAll('video').forEach(v=>v.pause());dubStop=null;VO=VS;VS={};paintNo++;bookEl.textContent='';shown=spread+'|'+cur;const v=viewOf(cur);
   if(spread){const[a,b]=viewPages(v);bookEl.style.translate=shift(v).replace(' 0','')+' 0';for(const e of[shadow(v),side('l',a),side('r',b)])e&&bookEl.append(e)}
   else{bookEl.style.translate='0 0';trackEl=h('div',{class:'fb-track'});for(const d of[-1,0,1]){const i=cur+d;if(i>=0&&i<N)trackEl.append(h('div',{class:'fb-cell',style:`left:${d*gap()}px`},pageEl(i,d!==0)))}bookEl.append(trackEl)}
-  snaps={};for(let d=-2;d<=4;d++){const p=pages[cur+d];if(p){const m=new Image();m.src=R(p.src)}}}
+  snaps={};for(let d=-2;d<=4;d++){const p=pages[cur+d];if(p){const m=new Image();m.src=R(p.src)}}hdUp()}
  let trackEl=null;const gap=()=>Math.max(bw,W)+16;
  function layout(){if(dead)return;W=stage.clientWidth;H=stage.clientHeight;if(!W||!H)return;const narrow=root.clientWidth<700;root.classList.toggle('fb-narrow',narrow);if(narrow!==(jumpEl.parentNode===stage))narrow?stage.append(jumpEl):bar.querySelector('.fb-num').after(jumpEl);
   landFit=coarse&&H<560&&W>H*1.15&&mode!=='two';if(landFit&&!hid0){hid0=1;root.classList.add('fb-hide');requestAnimationFrame(layout)}spread=!landFit&&N>1&&(mode==='two'||(mode==='auto'&&W>=600&&W>H*1.02));
@@ -343,7 +343,10 @@ function mount(root,book,opt){
   fsC.classList.toggle('fs',fs);fsWas=fs}
  window.addEventListener('resize',()=>{clearTimeout(fsHint.t);fsHint.t=setTimeout(fsHint,250)});document.addEventListener('fullscreenchange',()=>setTimeout(fsHint,120));document.addEventListener('webkitfullscreenchange',()=>setTimeout(fsHint,120));setTimeout(fsHint,700);
  /* ---- 확대·끌기·넘기기 ---- */
- function setZoom(nz,x,y){z=Math.max(1,Math.min(4,nz));const mx=Math.max(0,(bw*z-W)/2+20),my=Math.max(0,(bh*z-H)/2+20);tx=z===1?0:Math.max(-mx,Math.min(mx,x));ty=z===1?0:Math.max(-my,Math.min(my,y));zoomEl.style.transform=z===1?'':`translate(${tx}px,${ty}px) scale(${z})`;stage.classList.toggle('zoomed',z>1)}
+ /* 고화질 쪽: 크게 볼 때(확대하거나 큰 화면) 기본 쪽 그림보다 더 많은 점이 필요하면, 책에 들어 있는 고화질 그림(p.hd)으로 바꿔 끼운다 */
+  const hdOk=new Set();let hdT=0;const hdAny=pages.some(p=>p.hd);
+  function hdUp(){if(!hdAny)return;clearTimeout(hdT);hdT=setTimeout(()=>{const dpr=devicePixelRatio||1;document.querySelectorAll('.fb img[data-pi]').forEach(im=>{const pi=+im.dataset.pi,p=pages[pi];if(!p||!p.hd||im.dataset.hd)return;if(hdOk.has(pi)){im.src=R(p.hd);im.dataset.hd='1';return}const need=im.clientWidth*z*dpr;if(need<=(im.naturalWidth||p.w||1200)*1.1)return;const m=new Image();m.decoding='async';m.onload=()=>{hdOk.add(pi);if(im.isConnected&&!im.dataset.hd){im.src=m.src;im.dataset.hd='1'}};m.src=R(p.hd)})},160)}
+  function setZoom(nz,x,y){z=Math.max(1,Math.min(4,nz));const mx=Math.max(0,(bw*z-W)/2+20),my=Math.max(0,(bh*z-H)/2+20);tx=z===1?0:Math.max(-mx,Math.min(mx,x));ty=z===1?0:Math.max(-my,Math.min(my,y));zoomEl.style.transform=z===1?'':`translate(${tx}px,${ty}px) scale(${z})`;stage.classList.toggle('zoomed',z>1);hdUp()}
  function zoomTo(nz,cx,cy){finish();nz=Math.max(1,Math.min(4,nz));const r=stage.getBoundingClientRect(),x=(cx==null?r.width/2:cx-r.left)-r.width/2,y=(cy==null?r.height/2:cy-r.top)-r.height/2,k=nz/z;setZoom(nz,x-(x-tx)*k,y-(y-ty)*k)}
  const pt=new Map();let moved=false,st0=null;
  stage.addEventListener('pointerdown',e=>{if(e.button>0||e.target.closest('.fb-nav,.fb-play,.fb-media video,iframe'))return;/* 창이 열리며 손을 뗀 손가락이 남아 두 손가락(확대)으로 잘못 세지 않도록: 첫 손가락이면 비운다 */if(e.isPrimary)pt.clear();pt.set(e.pointerId,[e.clientX,e.clientY]);if(pt.size===1){moved=false;finish();st0={x:e.clientX,y:e.clientY,tx,ty,t:e.timeStamp}}else if(pt.size===2){moved=true;if(st0&&st0.c)finish();const[a,b]=[...pt.values()];st0={pinch:Math.hypot(a[0]-b[0],a[1]-b[1]),z}}});
@@ -388,5 +391,5 @@ function mount(root,book,opt){
  if(opt.page)cur=Math.min(N-1,opt.page);layout();
  return{go,get page(){return cur},destroy(){dead=true;busy&&busy.cancel();stopAudio();ro.disconnect();window.removeEventListener('keydown',key);window.removeEventListener('hashchange',hashGo);root.textContent='';root.classList.remove('fb','fb-narrow')}}
 }
-window.Flipbook={mount,svg,embed,version:'2.23'};
+window.Flipbook={mount,svg,embed,version:'2.24'};
 })();
