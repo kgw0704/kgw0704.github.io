@@ -292,7 +292,7 @@ function mount(root,book,opt){
   const sl=h('div',{class:'fb-cast',style:`left:0;width:${hx}px`}),sr=h('div',{class:'fb-cast',style:`left:${hx}px;width:${pw}px`});bookEl.append(sl,sr);
   const sheet=(i,g)=>{const e=h('div',{class:'fb-sheet',style:`width:${pw}px`},i==null?null:pageEl(i,1),spread?h('div',{class:'fb-gut '+g}):null);e.querySelectorAll('img').forEach(m=>m.decoding='sync');return e};
   const pf=sheet(F,'r'),pk=sheet(K,'l'),leaf=h('div',{class:'fb-leaf',style:`left:${hx}px;width:${pw}px`}),S=[];
-  const ov=.8,sw=w+ov;for(let i=0;i<n;i++){const f=pf.cloneNode(true),k=pk.cloneNode(true);f.style.left=-i*w+'px';k.style.left=(i+1)*w-pw+ov+'px';const lf=h('div',{class:'fb-lit'}),lk=h('div',{class:'fb-lit'}),e=h('div',{class:'fb-strip',style:`width:${sw}px`},h('div',{class:'fb-face'},f,lf),h('div',{class:'fb-face back'},k,lk));leaf.append(e);S.push([e,lf,lk])}
+  /* 띠끼리 3px 겹친다(맨 바깥 띠는 겹칠 이웃이 없어 그대로): 크롬은 뒷면이 보이는 띠의 가장자리를 1~2px 흐리게 그려, 겹침이 얇으면 이전 쪽으로 넘길 때 띠마다 흰 세로줄이 보였다 */for(let i=0;i<n;i++){const ov=i<n-1?3:0,sw=w+ov,f=pf.cloneNode(true),k=pk.cloneNode(true);f.style.left=-i*w+'px';k.style.left=(i+1)*w-pw+ov+'px';const lf=h('div',{class:'fb-lit'}),lk=h('div',{class:'fb-lit'}),e=h('div',{class:'fb-strip',style:`width:${sw}px`},h('div',{class:'fb-face'},f,lf),h('div',{class:'fb-face back'},k,lk));leaf.append(e);S.push([e,lf,lk])}
   bookEl.append(leaf);drawSnaps();
   const LAG=.62,END=Math.PI*(spread?1:.64),ang=(k,s)=>{const t=Math.max(0,Math.min(1,k*(1+LAG)-LAG*(1-s))),e=(1-Math.cos(Math.PI*t))/2;return END*(fwd?e:1-e)};
   /* 왼쪽 위에서 비추는 빛: 기울면 어두워지고 빛을 마주 보면 살짝 밝아진다 */
@@ -398,5 +398,5 @@ function mount(root,book,opt){
  if(opt.page)cur=Math.min(N-1,opt.page);layout();
  return{go,get page(){return cur},destroy(){dead=true;try{if(popEl)closePop(true)}catch(e){}busy&&busy.cancel();stopAudio();ro.disconnect();window.removeEventListener('keydown',key);window.removeEventListener('hashchange',hashGo);root.textContent='';root.classList.remove('fb','fb-narrow')}}
 }
-window.Flipbook={mount,svg,embed,version:'2.34'};
+window.Flipbook={mount,svg,embed,version:'2.35'};
 })();
