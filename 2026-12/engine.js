@@ -6,7 +6,6 @@ link:'<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3A4.5 4.5 0 0 0 13 4.6l-1 1M14 10a4.
 const svg=n=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+(I[n]||'')+'</svg>';
 /* 글자는 항상 text로 넣어 책 데이터가 HTML로 해석되지 않게 한다 */
 function h(tag,a,...kids){const e=document.createElement(tag);for(const k in a||{}){const v=a[k];if(v==null||v===false)continue;if(k==='icon')e.innerHTML=svg(v);else if(k==='on')for(const n in v)e.addEventListener(n,v[n]);else if(k==='style')e.style.cssText=v;else e.setAttribute(k,v===true?'':v)}for(const c of kids.flat(3))if(c!=null)e.append(c);return e}
-const edt=t=>!!t&&(/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||t.isContentEditable);
 const safe=u=>/^(https?:|mailto:|tel:)/i.test(u=(u||'').trim())?u:'';
 function embed(u){let m;u=safe(u);if(!u)return null;
  if(m=u.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{6,})/))return{src:'https://www.youtube.com/embed/'+m[1]+'?autoplay=1&playsinline=1&rel=0',tall:/shorts\//.test(u)};
@@ -150,7 +149,7 @@ function mount(root,book,opt){
   if(mobDev){[bar,prev,next].forEach(x=>x&&x.addEventListener('pointerdown',()=>lbUi(1)));lb.querySelector('.fb-lbft')?.addEventListener('pointerdown',()=>lbUi(1));setTimeout(()=>lbUi(1),0)}
   stage.addEventListener('wheel',e=>{e.preventDefault();const[px,py]=rel(e);zoomAt(z*Math.exp(-e.deltaY*(e.ctrlKey?.01:.0018)),px,py)},{passive:false});
   /* 단축키 */
-  const key=e=>{/* 창이 사라졌거나(미리보기를 닫는 등) 글 입력 칸에서 누른 키는 건드리지 않는다 */if(!lb.isConnected){lb._off&&lb._off();return}if(edt(e.target)&&!lb.contains(e.target))return;if(e.ctrlKey||e.metaKey||e.altKey)return;const big=stage.classList.contains('big'),K=e.key;let ok=1;
+  const key=e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const big=stage.classList.contains('big'),K=e.key;let ok=1;
    if(K==='Escape'){e.preventDefault();e.stopPropagation();if(help){help=false;keys.hidden=true}else closePop();return}if(K==='+'||K==='=')zoomC(z*1.4);else if(K==='-'||K==='_')zoomC(z/1.4);else if(K==='0')zoomC(1);else if(K==='1')zoomC(1/fit);else if(K==='f'||K==='F'||K==='ㄹ')full();else if(K==='?'||K==='/'){help=!help;keys.hidden=!help}
    else if(K==='ArrowLeft'||K==='ArrowRight'){if(big){tx+=K==='ArrowLeft'?90:-90;img.classList.add('anim');draw()}else if(many)show(k+(K==='ArrowLeft'?-1:1))}else if(K==='ArrowUp'||K==='ArrowDown'){if(big){ty+=K==='ArrowUp'?90:-90;img.classList.add('anim');draw()}}
    else if(K==='PageDown'&&many)show(k+1);else if(K==='PageUp'&&many)show(k-1);else if(K==='Home'&&many)show(0);else if(K==='End'&&many)show(L.length-1);else ok=0;if(ok){e.preventDefault();e.stopPropagation()}};
@@ -202,7 +201,7 @@ function mount(root,book,opt){
  window.addEventListener('popstate',()=>{if(skipPop){skipPop--;return}if(popHist||popEl){popHist=false;closePop(1)}});
  function pop(kids,cls){closePop(1);hideTip();markPop();popBack=document.activeElement;const x=btn('x','닫기 (Esc)',closePop,'fb-x');popEl=h('div',{class:'fb-pop',on:{click:e=>{if(e.target===popEl)closePop()}}},h('div',{class:'fb-dlg '+(cls||''),role:'dialog','aria-modal':'true'},x,kids));
   /* Esc로 창만 닫고 뷰어로 돌아간다(편집기 미리보기에서도 미리보기 전체가 닫히지 않게 먼저 받는다) */
-  const esc=e=>{if(!popEl.isConnected){window.removeEventListener('keydown',esc,true);return}if(e.key==='Escape'&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();e.stopPropagation();closePop()}};window.addEventListener('keydown',esc,true);popEl._off=()=>window.removeEventListener('keydown',esc,true);root.append(popEl);x.focus()}
+  const esc=e=>{if(e.key==='Escape'&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();e.stopPropagation();closePop()}};window.addEventListener('keydown',esc,true);popEl._off=()=>window.removeEventListener('keydown',esc,true);root.append(popEl);x.focus()}
  /* 뺀 곳이 있는 글 상자: 남은 칸만 누를 수 있고, 테두리는 남은 칸의 바깥 둘레만 그린다 */
  function readShape(s){const badge=(x,y)=>h('span',{class:'fb-rb','aria-hidden':'true',style:x==null?'':`right:calc(${(1-x)*100}% + .6cqw);top:calc(${y*100}% + .6cqw)`},h('i',{icon:'read',style:'display:contents'}));if(!s.cut||!s.cut.length)return[badge()];
   /* 상자 가장자리에 가까운 변은 가장자리에 붙이고, 아주 가까운 선끼리는 하나로: 가는 띠가 남아 줄처럼 보이지 않게 */const sn=(v,e)=>v<e?0:v>1-e?1:v,C=s.cut.map(c=>{const x=sn((c[0]-s.x)/s.w,.025),y=sn((c[1]-s.y)/s.h,.02),X=sn((c[0]+c[2]-s.x)/s.w,.025),Y=sn((c[1]+c[3]-s.y)/s.h,.02);return[x,y,X,Y].map(v=>Math.max(0,Math.min(1,v)))}),U=a=>{const o=[];for(const v of [0,1,...a].sort((p,q)=>p-q))if(!o.length||v-o[o.length-1]>.015)o.push(v);else if(v===1)o[o.length-1]=1;return o},X=U(C.flatMap(c=>[c[0],c[2]])),Y=U(C.flatMap(c=>[c[1],c[3]])),free=(i,j)=>i>=0&&j>=0&&i<X.length-1&&j<Y.length-1&&!C.some(c=>{const x=(X[i]+X[i+1])/2,y=(Y[j]+Y[j+1])/2;return x>c[0]&&x<c[2]&&y>c[1]&&y<c[3]});
@@ -233,7 +232,7 @@ function mount(root,book,opt){
  let fontOn=0,rsz=null;const RS=[15,17,19,21,24,27,31];
  function readPop(s,lab,pi){if(!fontOn){fontOn=1;const u=opt.fontCss||R('fonts/myeongjo.css');if(/^\s*@font-face/.test(u||'')){const st=document.createElement('style');st.textContent=u;document.head.append(st)}else if(u)document.head.append(h('link',{rel:'stylesheet',href:u}))}
   if(rsz==null){let v=null;try{v=localStorage.getItem('fb-read-size')}catch(e){}rsz=v!=null&&+v>=0&&+v<RS.length?+v:root.classList.contains('fb-narrow')?2:3}
-  const G=readGroup(s);if(G){const f=G[0];lab=f.s.title||f.s.label||lab;s=f.s;pi=f.pi}const txt=(G?G.map(o=>[o.s.jc?'\n':'\n\n',(o.s.text||'').replace(/\r/g,'').replace(/^(?:[ \t]*\n)+/,'').trimEnd()]).filter(x=>x[1]).map((x,k)=>(k?x[0]:'')+x[1]).join(''):(s.text||'').replace(/\r/g,'').replace(/^(?:[ \t]*\n)+/,'').trimEnd()),art=h('div',{class:'fb-rtx',lang:'ko'},txt?txt.split(/\n[ \t]*\n+/).flatMap(t=>{t=t.replace(/^(?:[ \t]*\n)+/,'').trimEnd();/* ‘#’으로 시작하는 줄이 이어지면 한 제목 안에서 줄만 바꾼다 */const o=[];for(const l of t.split('\n')){const hd=/^\s*#/.test(l),v=(hd?l.replace(/^\s*#\s*/,''):l.replace(/^[ \t\u3000]+/,m=>m.replace(/\t/g,'    ').replace(/\u3000/g,'  ').replace(/ /g,'\u00a0'))).replace(/(\S)((?: |\t){2,}|\t)/g,(m,c,b)=>{/* 줄 중간의 빈칸 여러 개(탭은 4칸)도 그대로 보이게: 마지막 한 칸만 보통 빈칸으로 두어 줄은 바뀔 수 있게 한다 */const n=b.replace(/\t/g,'    ').length;return c+'\u00a0'.repeat(n-1)+' '}),e=o[o.length-1];if(e&&e.hd===hd)e.t.push(v);else o.push({hd,t:[v]})}return o.map(g=>h(g.hd?'h3':'p',null,fmt(g.t.join('\n'))))}):h('p',null,'글이 아직 없습니다.')),
+  const G=readGroup(s);if(G){const f=G[0];lab=f.s.title||f.s.label||lab;s=f.s;pi=f.pi}const txt=(G?G.map(o=>(o.s.text||'').replace(/\r/g,'').replace(/^(?:[ \t]*\n)+/,'').trimEnd()).filter(Boolean).join('\n\n'):(s.text||'').replace(/\r/g,'').replace(/^(?:[ \t]*\n)+/,'').trimEnd()),art=h('div',{class:'fb-rtx',lang:'ko'},txt?txt.split(/\n[ \t]*\n+/).flatMap(t=>{t=t.replace(/^(?:[ \t]*\n)+/,'').trimEnd();/* ‘#’으로 시작하는 줄이 이어지면 한 제목 안에서 줄만 바꾼다 */const o=[];for(const l of t.split('\n')){const hd=/^\s*#/.test(l),v=hd?l.replace(/^\s*#\s*/,''):l.replace(/^[ \t\u3000]+/,m=>m.replace(/\t/g,'    ').replace(/\u3000/g,'  ').replace(/ /g,'\u00a0')),e=o[o.length-1];if(e&&e.hd===hd)e.t.push(v);else o.push({hd,t:[v]})}return o.map(g=>h(g.hd?'h3':'p',null,fmt(g.t.join('\n'))))}):h('p',null,'글이 아직 없습니다.')),
    z=d=>{rsz=Math.max(0,Math.min(RS.length-1,rsz+d));art.style.fontSize=RS[rsz]+'px';art.style.lineHeight=Math.round(RS[rsz]*1.95)+'px';mi.disabled=!rsz;pl.disabled=rsz>=RS.length-1;try{localStorage.setItem('fb-read-size',rsz)}catch(e){}},
    mi=h('button',{type:'button',class:'fb-rz','aria-label':'글자 작게',title:'글자 작게',on:{click:()=>z(-1)}},'가',h('i',{icon:'minus',style:'display:contents'})),pl=h('button',{type:'button',class:'fb-rz','aria-label':'글자 크게',title:'글자 크게',on:{click:()=>z(1)}},'가',h('i',{icon:'plus',style:'display:contents'}));
   /* 같은 화면의 글 상자가 여럿이면 앞뒤 글을 이어서 읽는 단추 */
@@ -303,8 +302,7 @@ function mount(root,book,opt){
   const fr=t=>{if(busy!==tok)return;t0=t0||t;const u=Math.min(1,(t-t0)/ms),e=from?1-Math.pow(1-u,2.2):u<.5?2*u*u*.6+u*.4:1-(2*(1-u)*(1-u)*.6+(1-u)*.4);c.set(from+(to-from)*e);if(u<1)tok.r=requestAnimationFrame(fr);else end()};tok.r=requestAnimationFrame(fr)}
  function slide(d,from){const tok={cancel(){clearTimeout(tok.t)}};busy=tok;const tr=trackEl;tr.style.transition='transform .28s ease-out';tr.style.transform=`translateX(${-d*gap()}px)`;tok.t=setTimeout(()=>{if(busy===tok)paint()},300)}
  let quietHash=false;
- let tipT=0;function tipFlash(){root.classList.add('fb-tipon');clearTimeout(tipT);tipT=setTimeout(()=>root.classList.remove('fb-tipon'),3500)}
-  function after(){const n=cur+1;cue();tipFlash();fsHint();live.textContent=n+'쪽';if(panel==='toc'||panel==='text'||panel==='grid')fillPanel();track('page_view_flip',{book:book.slug,page:n});if(opt.hash){try{history.replaceState(null,'','#p'+n)}catch(e){}}opt.onPage&&opt.onPage(cur)}
+ function after(){const n=cur+1;cue();fsHint();live.textContent=n+'쪽';if(panel==='toc'||panel==='text'||panel==='grid')fillPanel();track('page_view_flip',{book:book.slug,page:n});if(opt.hash){try{history.replaceState(null,'','#p'+n)}catch(e){}}opt.onPage&&opt.onPage(cur)}
  /* ---- 전체 화면 안내: 컴퓨터에서 전체 화면이 아니면 표지에는 큰 안내, 다른 쪽에는 구석에 작은 안내. 전체 화면에 들어가면 끝내는 키를 잠깐 알린다 ---- */
  const fsMac=/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent||''),fsKey=fsMac?'⌃⌘F':'F11',fsTitle=[book.title,book.issue].filter(Boolean).join(' ')||'이 책';
  let fsB=null,fsC=null,fsWas=null,fsT=0,fsShut=false,fsBigDone=false,fsBigT=0,fsChip0=0,fsChipDone=false,fsChipT=0;try{fsShut=sessionStorage.getItem('fb-fs-off')==='1'}catch(e){}
@@ -343,7 +341,7 @@ function mount(root,book,opt){
   else if(!big&&(fsWas===true||!fsChip0)){fsChip0=1;flash(`전체 화면 켜기·끄기: ${fsKey}`)}
   else if(big){fsC.classList.remove('on','dim')}
   fsC.classList.toggle('fs',fs);fsWas=fs}
- window.addEventListener('resize',()=>{clearTimeout(fsHint.t);fsHint.t=setTimeout(fsHint,250)});document.addEventListener('fullscreenchange',()=>setTimeout(fsHint,120));document.addEventListener('webkitfullscreenchange',()=>setTimeout(fsHint,120));setTimeout(fsHint,700);setTimeout(tipFlash,500);
+ window.addEventListener('resize',()=>{clearTimeout(fsHint.t);fsHint.t=setTimeout(fsHint,250)});document.addEventListener('fullscreenchange',()=>setTimeout(fsHint,120));document.addEventListener('webkitfullscreenchange',()=>setTimeout(fsHint,120));setTimeout(fsHint,700);
  /* ---- 확대·끌기·넘기기 ---- */
  /* 고화질 쪽: 크게 볼 때(확대하거나 큰 화면) 기본 쪽 그림보다 더 많은 점이 필요하면, 책에 들어 있는 고화질 그림(p.hd)으로 바꿔 끼운다 */
   const hdOk=new Set();let hdT=0;const hdAny=pages.some(p=>p.hd);
@@ -391,7 +389,7 @@ function mount(root,book,opt){
  const hashGo=()=>{const m=location.hash.match(/^#p(\d+)$/);if(m&&+m[1]-1!==cur)go(+m[1]-1,true)};
  if(opt.hash){const m=location.hash.match(/^#p(\d+)$/);if(m&&+m[1]>=1&&+m[1]<=N)cur=+m[1]-1;window.addEventListener('hashchange',hashGo)}
  if(opt.page)cur=Math.min(N-1,opt.page);layout();
- return{go,get page(){return cur},destroy(){dead=true;try{if(popEl)closePop(true)}catch(e){}busy&&busy.cancel();stopAudio();ro.disconnect();window.removeEventListener('keydown',key);window.removeEventListener('hashchange',hashGo);root.textContent='';root.classList.remove('fb','fb-narrow')}}
+ return{go,get page(){return cur},destroy(){dead=true;busy&&busy.cancel();stopAudio();ro.disconnect();window.removeEventListener('keydown',key);window.removeEventListener('hashchange',hashGo);root.textContent='';root.classList.remove('fb','fb-narrow')}}
 }
-window.Flipbook={mount,svg,embed,version:'2.28'};
+window.Flipbook={mount,svg,embed,version:'2.24'};
 })();

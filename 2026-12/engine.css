@@ -301,9 +301,3 @@ html.fb-phl .fb-lb .fb-lbbar{top:6px;right:6px;padding:2px;gap:2px}
 html.fb-phl .fb-lb .fb-b{width:34px;height:34px}
 html.fb-phl .fb-lbp{height:30px;min-width:50px}
 
-
-/* QR·바로가기 꼬리표(단추 모양 안내): 본문을 가리지 않도록 평소에는 숨기고, 쪽이 열릴 때 3.5초 보였다가 사라진다.
-   마우스를 올리거나(키보드로 고르거나) 누르는 동안 다시 나타난다 */
-.fb-tip{opacity:0;transform:translateY(-3px);pointer-events:none;transition:opacity .4s,transform .4s,background .18s,color .18s}
-.fb-spot:hover>.fb-tip,.fb-spot:focus-visible>.fb-tip,.fb-spot:active>.fb-tip,.fb-tipon .fb-tip{opacity:1;transform:none;pointer-events:auto}
-@media (prefers-reduced-motion:reduce){.fb-tip{transition:opacity .2s}}
