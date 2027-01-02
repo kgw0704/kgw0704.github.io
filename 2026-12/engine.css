@@ -119,11 +119,11 @@ button.fb-spot:not(.fb-fx):not(.fb-read):hover,a.fb-spot:not(.fb-fx):hover{backg
 .fb .fb-rz{display:inline-flex;align-items:center;gap:1px;height:38px;padding:0 10px;border:1px solid #d8d2c5;border-radius:8px;background:#fff;color:#2a2925;font:700 16px/1 'Nanum Myeongjo',serif}
 .fb .fb-rz svg{width:13px;height:13px;stroke-width:2.6}.fb .fb-rz:hover{background:#f2efe8}.fb .fb-rz:disabled{opacity:.35;cursor:default;background:#fff}
 .fb-rsc{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;outline:0;background:#fbfaf6}
-.fb-rtx{max-width:34em;margin:0 auto;padding:1.5em 1.3em 3.5em;font-family:'Nanum Myeongjo','Noto Serif KR','AppleMyungjo','Batang','Noto Serif CJK KR',serif;line-height:1.95;color:#1f1e1b;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.005em}
+.fb-rtx{max-width:34em;margin:0 auto;padding:1.5em 1.3em 3.5em;font-family:'Noto Serif KR Book','Noto Serif KR','Nanum Myeongjo','AppleMyungjo','Batang','Noto Serif CJK KR',serif;line-height:1.95;color:#1f1e1b;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.005em}
 .fb-dlg .fb-rtx p{margin:0 0 1.1em;white-space:pre-line}
 .fb-rtx h3{font-weight:700;font-size:1.22em;line-height:1.45;margin:1.4em 0 .7em;color:#14130f;white-space:pre-line}.fb-rtx h3:first-child{margin-top:0}
 .fb-fb{font-weight:700}.fb-fl{font-size:1.3em;line-height:1.5}.fb-fs{font-size:.84em}.fb-fu{text-decoration:underline;text-underline-offset:.18em}
-.fb-fg{font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif}.fb-fm{font-family:'Nanum Myeongjo','AppleMyungjo','Batang',serif}
+.fb-fg{font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif}.fb-fm{font-family:'Noto Serif KR Book','Noto Serif KR','Nanum Myeongjo','AppleMyungjo','Batang',serif}
 .fb-narrow .fb-pop.rd{padding:0}.fb-narrow .fb-dlg.read{border-radius:0;height:100%;max-width:100%}
 /* 요소 아래에 붙는 안내 문구 */
 .fb-tip{position:absolute;left:0;top:calc(100% + .7cqw);display:inline-flex;align-items:center;gap:.35em;padding:.34em .8em .38em;border-radius:99px;font-size:max(11px,1.75cqw);line-height:1.35;font-weight:600;white-space:nowrap;color:var(--fx,var(--fb-accent));background:color-mix(in srgb,var(--fx,var(--fb-accent)) 12%,#fff);transition:background .18s,color .18s}
@@ -225,8 +225,8 @@ button.fb-spot.fb-span.hov:not(.fb-fx):not(.fb-read):not(.fb-pic),a.fb-spot.fb-s
 .fb-rgo svg{width:15px;height:15px;flex:none;color:var(--fb-accent)}
 .fb-rno{font:700 13px/1 system-ui,sans-serif;opacity:.6;margin-left:8px;white-space:nowrap}
 /* 글 확대 창 선명도: 스크롤 칸에 불투명 배경을 주어 브라우저가 흐린 회색조 대신 선명한 글자 다듬기(ClearType 등)를 쓰게 하고,
-   줄 높이를 정수 픽셀로 맞춰 글자가 픽셀 사이에 걸치지 않게 하며, 나눔명조의 가는 획을 아주 조금 두껍게 한다 */
-.fb-rtx{-webkit-font-smoothing:auto;-moz-osx-font-smoothing:auto;font-kerning:normal;-webkit-text-stroke:.012em currentColor}
+   줄 높이를 정수 픽셀로 맞춘다. 본문은 화면에서 또렷한 본명조(CFF 글꼴, 책에 함께 넣음). 글자 테두리 칠하기(text-stroke)는 회색조로 번지게 해 쓰지 않는다 */
+.fb-rtx{-webkit-font-smoothing:auto;-moz-osx-font-smoothing:auto;font-kerning:normal}
 .fb-rtx h3{-webkit-text-stroke:0}
 /* ===== 휴대폰 보기 다듬기 ===== */
 /* 메뉴 숨기기(빈 곳 한 번 누르기): 쪽이 화면을 더 넓게 쓴다 */
